@@ -1,35 +1,24 @@
-# Changelog
+# 白い熊 ArcaneChat — changelog
 
-This file carries the **白い熊 ArcaneChat** fork's own history, newest first. Upstream ArcaneChat's
-changelog is untouched and lives beside it in [`CHANGELOG-upstream.md`](CHANGELOG-upstream.md).
+The fork's own history, newest first. Upstream ArcaneChat's changelog is its own file,
+[`CHANGELOG-upstream.md`](CHANGELOG-upstream.md), and is never touched.
 
-Every release below is built from the `custom` branch on top of the upstream release named in its
-heading: `foss` flavor, `arm64-v8a`, app id `shiroikuma.arcanechat`, signed with the fork keystore
-so it installs side-by-side with official ArcaneChat.
+Every release is built from the `custom` branch on the upstream release named in it: `foss`
+flavor, `arm64-v8a`, app id `shiroikuma.arcanechat`, signed with the fork's key, so that it
+installs beside official ArcaneChat.
 
----
+## Unreleased
 
-## 白い熊 ArcaneChat 2.69.0+002 — 2026-11-24
+### 白い熊 ArcaneChat
+
+## 2.69.0+002 — 2026-11-24
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.69.0** (up from v2.62.0), with the fork's look rebuilt on top:
 the black-yellow theme of the 白い熊 family, with every colour a settable role. All 56
 customization commits were replayed onto the new release (254 upstream commits; the native core
 moved with it). 2.69.0+001 was a test build and was not published.
-
-**What upstream brings**
-- **Messages can be pinned in a chat**, with a banner over the conversation and a system message
-  when someone unpins one.
-- **A “Sending…” notification** lets a large message go on being sent in the background.
-- **Mini-apps ask for permission per app** — camera, microphone, location, motion sensors — and
-  new apps can be attached straight from a chat's apps gallery. Message Info shows a mini-app's
-  last update time.
-- **Message Info is easier to read**, and the “View Log” screen shows a waiting dialog while the
-  log loads.
-- The relay used for sending is chosen better; the “second device added” message comes back if it
-  was deleted soon after a transfer; the app no longer registers for `mailto:` links.
-- Fixes: rotated videos keep their aspect ratio, animated WebPs stay animated, Hebrew
-  translations appear, mini-apps display properly.
-- **New languages: Maltese and Burmese.** Updates to **core 2.69.0**.
 
 **The black-yellow theme, rebuilt**
 - **114 colour roles in 16 sections** replace the dozen colours of before. Each kind of text,
@@ -74,15 +63,45 @@ moved with it). 2.69.0+001 was a test build and was not published.
 - `values-night/colors.xml` is removed: a night-qualified copy of a colour beats the run-time
   colour table.
 
----
+### Upstream ArcaneChat v2.62.0 – v2.69.0
 
-## 白い熊 ArcaneChat 2.62.0+001 — 2026-09-26
+- **Messages can be pinned in a chat**, with a banner over the conversation and a system message
+  when someone unpins one.
+- **A “Sending…” notification** lets a large message go on being sent in the background.
+- **Mini-apps ask for permission per app** — camera, microphone, location, motion sensors — and
+  new apps can be attached straight from a chat's apps gallery. Message Info shows a mini-app's
+  last update time.
+- **Message Info is easier to read**, and the “View Log” screen shows a waiting dialog while the
+  log loads.
+- The relay used for sending is chosen better; the “second device added” message comes back if it
+  was deleted soon after a transfer; the app no longer registers for `mailto:` links.
+- Fixes: rotated videos keep their aspect ratio, animated WebPs stay animated, Hebrew
+  translations appear, mini-apps display properly.
+- **New languages: Maltese and Burmese.** Updates to **core 2.69.0**.
+
+## 2.62.0+001 — 2026-09-26
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.62.0** (up from v2.59.2). A pure upstream sync — no new fork
 features; all 55 customization commits were replayed onto the new release and reconciled. This is a
 large upstream jump: 822 commits, and the native core moved with it.
 
-**What upstream brings**
+**Fork side**
+- The build counter restarts at **+001** for the new upstream release, as the versioning scheme
+  requires: `2.62.0+001`, versionCode `300075501`.
+- Upstream left the per-ABI versionCode block alone for the first sync in three releases, so the
+  override needed no re-porting; the APK still carries exactly the `defaultConfig` code.
+- The contact's email row and the name long-press copy were re-established on the reworked profile
+  screen: upstream deleted the whole small-text-item family they were nested in, so they now stand
+  on their own.
+- Scrubbed `rebrand.sh` output that had been committed by accident into `values/strings.xml` on
+  2026-09-04. Those 32 strings are back to upstream's text; the rebranding is re-applied at build
+  time as it always was, and `app_name` is once again the only upstream string the base file
+  overrides.
+
+### Upstream ArcaneChat v2.59.2 – v2.62.0
+
 - **Your messages stop depending on one relay.** New profiles are onboarded on several randomly
   chosen relays instead of the hardcoded one, and sending picks a relay at random and retries
   others when one fails — so a relay going down no longer stops your mail. The manual "used for
@@ -104,27 +123,22 @@ large upstream jump: 822 commits, and the native core moved with it.
 - Notifications stay quiet for a blocked contact's reactions and missed calls.
 - **New language: Belarusian.** Targets **Android 17 (SDK 37)**, and updates to **core 2.62.0**.
 
-**Fork side**
-- The build counter restarts at **+001** for the new upstream release, as the versioning scheme
-  requires: `2.62.0+001`, versionCode `300075501`.
-- Upstream left the per-ABI versionCode block alone for the first sync in three releases, so the
-  override needed no re-porting; the APK still carries exactly the `defaultConfig` code.
-- The contact's email row and the name long-press copy were re-established on the reworked profile
-  screen: upstream deleted the whole small-text-item family they were nested in, so they now stand
-  on their own.
-- Scrubbed `rebrand.sh` output that had been committed by accident into `values/strings.xml` on
-  2026-09-04. Those 32 strings are back to upstream's text; the rebranding is re-applied at build
-  time as it always was, and `app_name` is once again the only upstream string the base file
-  overrides.
+## 2.59.2+001 — 2026-09-05
 
----
-
-## 白い熊 ArcaneChat 2.59.2+001 — 2026-09-05
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.59.2** (up from v2.59.1). A pure upstream sync — no new fork
 features; all 53 customization commits were replayed onto the new release and reconciled.
 
-**What upstream brings**
+**Fork side**
+- The build counter restarts at **+001** for the new upstream release, as the versioning scheme
+  requires: `2.59.2+001`, versionCode `300075401`.
+- Upstream rewrote the block our per-ABI versionCode override lives in for the second release
+  running, this time folding the APK file name into it. The override stays disabled — the APK still
+  carries exactly the `defaultConfig` code — and the built file now names its ABI.
+
+### Upstream ArcaneChat v2.59.1 – v2.59.2
+
 - **A playback-speed button on voice messages** — tap to speed up a long voice message instead of
   waiting it out.
 - **Audio messages now carry their own footer inside the bubble** — timestamp and delivery status
@@ -138,16 +152,9 @@ features; all 53 customization commits were replayed onto the new release and re
 - Fixed the type check on WebXDC realtime data, and refreshed the build against **compileSdk 37**
   with newer AndroidX, Glide and Gradle plugin versions.
 
-**Fork side**
-- The build counter restarts at **+001** for the new upstream release, as the versioning scheme
-  requires: `2.59.2+001`, versionCode `300075401`.
-- Upstream rewrote the block our per-ABI versionCode override lives in for the second release
-  running, this time folding the APK file name into it. The override stays disabled — the APK still
-  carries exactly the `defaultConfig` code — and the built file now names its ABI.
+## 2.59.1+003 — 2026-09-04
 
----
-
-## 白い熊 ArcaneChat 2.59.1+003 — 2026-09-04
+### 白い熊 ArcaneChat
 
 Backup automation, rebuilt around the case that actually matters: **putting this app back on a
 phone that has just been wiped.**
@@ -182,14 +189,29 @@ phone that has just been wiped.**
   large profile could be failed mid-backup. Progress now keeps reporting through a long step, on
   both the batch export and the new door.
 
----
+## 2.59.1+001 — 2026-08-26
 
-## 白い熊 ArcaneChat 2.59.1+001 — 2026-08-26
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.59.1** (up from v2.58.1). A pure upstream sync — no new fork
 features; all 49 customization commits were replayed onto the new release and reconciled.
 
-**What upstream brings**
+**Build system**
+- Upstream jumped to **AGP 9.3.1 and Gradle 9.5.0**. Nothing changes for the app, but the fork's
+  disabled per-ABI `versionCode` override had to move to the new `androidComponents` API; the
+  shipped APK carries `300075301` exactly as designed.
+- Two long-standing fork patches became redundant: upstream adopted the `buildConfig` build-feature
+  fix verbatim, and removed the obsolete Jetifier, RenderScript, AIDL and legacy-support
+  dependencies on its own.
+
+**Fork reconciliation**
+- Galician was the only locale to conflict, and only because upstream retranslated the string next
+  to ours — the fork label is kept, upstream's better translation is taken.
+- The call screen's fork styling was untouched this round: upstream's call work landed in the
+  coordinator, not in the activity the fork restyles.
+
+### Upstream ArcaneChat v2.58.1 – v2.59.1
+
 - **Call crashes fixed** — null-pointer and other exceptions that could kill the app while placing
   a call are gone; the call coordinator was substantially reworked.
 - **Read messages sync across your devices even with "Read Receipts" turned off** — the core now
@@ -206,42 +228,12 @@ features; all 49 customization commits were replayed onto the new release and re
   longer created, filtered reactions demoted from error to info in the device chat), plus a
   refreshed translation set.
 
-**Build system**
-- Upstream jumped to **AGP 9.3.1 and Gradle 9.5.0**. Nothing changes for the app, but the fork's
-  disabled per-ABI `versionCode` override had to move to the new `androidComponents` API; the
-  shipped APK carries `300075301` exactly as designed.
-- Two long-standing fork patches became redundant: upstream adopted the `buildConfig` build-feature
-  fix verbatim, and removed the obsolete Jetifier, RenderScript, AIDL and legacy-support
-  dependencies on its own.
+## 2.58.1+001 — 2026-08-12
 
-**Fork reconciliation**
-- Galician was the only locale to conflict, and only because upstream retranslated the string next
-  to ours — the fork label is kept, upstream's better translation is taken.
-- The call screen's fork styling was untouched this round: upstream's call work landed in the
-  coordinator, not in the activity the fork restyles.
-
----
-
-## 白い熊 ArcaneChat 2.58.1+001 — 2026-08-12
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.58.1** (up from v2.56.0). A pure upstream sync — no new fork
 features; the whole customization stack was replayed onto the new release and reconciled.
-
-**What upstream brings**
-- **Reactions in channels**, with a reworked reactions-details overview, and channel owners can
-  mute their own channel.
-- **Four call fixes**: the mic stays active when the screen goes off on Android 14+, a call now
-  renegotiates on a network change instead of dropping, calls support multiple profiles properly,
-  and stray leave hints no longer dismiss the incoming-call prompt.
-- Images can be picked without granting storage permission; video playback is truly fullscreen;
-  videos are re-encoded correctly when sent from the file picker or in bulk; audio recording
-  requests and respects audio focus.
-- Search mode survives an incoming message instead of collapsing.
-- Big unread counts are rendered human-readably instead of overflowing the badge.
-- Relay handling reworked — up to 5 relays, the sending relay is a per-device setting, phased-out
-  relays are shown as such, and connectivity counts as up if any one relay is connected.
-- Native core 2.56 → **2.58.0**, plus reduced traffic (fewer keys on group chats, leaner read
-  receipts) and a refreshed translation set including **Hebrew**.
 
 **Fork reconciliation**
 - Upstream restyled its dark-mode self-bubbles (`gray70` fill, `light_pink` timestamps). Ours are
@@ -265,9 +257,26 @@ features; the whole customization stack was replayed onto the new release and re
 - This release is `300075101`, comfortably above the `300007652` that 2.56.0+016 carried, so it
   still installs as an upgrade.
 
----
+### Upstream ArcaneChat v2.56.0 – v2.58.1
 
-## 白い熊 ArcaneChat 2.56.0+016 — 2026-08-11
+- **Reactions in channels**, with a reworked reactions-details overview, and channel owners can
+  mute their own channel.
+- **Four call fixes**: the mic stays active when the screen goes off on Android 14+, a call now
+  renegotiates on a network change instead of dropping, calls support multiple profiles properly,
+  and stray leave hints no longer dismiss the incoming-call prompt.
+- Images can be picked without granting storage permission; video playback is truly fullscreen;
+  videos are re-encoded correctly when sent from the file picker or in bulk; audio recording
+  requests and respects audio focus.
+- Search mode survives an incoming message instead of collapsing.
+- Big unread counts are rendered human-readably instead of overflowing the badge.
+- Relay handling reworked — up to 5 relays, the sending relay is a per-device setting, phased-out
+  relays are shown as such, and connectivity counts as up if any one relay is connected.
+- Native core 2.56 → **2.58.0**, plus reduced traffic (fewer keys on group chats, leaner read
+  receipts) and a refreshed translation set including **Hebrew**.
+
+## 2.56.0+016 — 2026-08-11
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.56.0**. The call screen, which had stayed stock, joins the rest of
 the app.
@@ -298,7 +307,9 @@ the app.
 - First release under the family-wide **three-digit build counter** (`+016`, not `+16`), so
   filenames and tags sort in build order. Earlier tags stay unpadded and are never renamed.
 
-## 白い熊 ArcaneChat 2.56.0+14 — 2026-07-31
+## 2.56.0+14 — 2026-07-31
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.56.0**. Two additions to the 保存復元 automation contract this app
 answers for the companion backup app.
@@ -312,7 +323,9 @@ answers for the companion backup app.
   backup), deletes its partial file, and answers `ERROR:cancelled`. Fire-and-forget, and a silent
   no-op when nothing is running.
 
-## 白い熊 ArcaneChat 2.56.0+13 — 2026-07-29
+## 2.56.0+13 — 2026-07-29
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.56.0**.
 
@@ -328,7 +341,9 @@ Built on upstream **ArcaneChat v2.56.0**.
   `colorAccent` to Material teal, so every `AlertDialog` in the app drew a teal border. The dialog
   theme is now pinned per accent preset, declaratively, with no per-call-site code.
 
-## 白い熊 ArcaneChat 2.56.0+10 — 2026-07-25
+## 2.56.0+10 — 2026-07-25
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.56.0**.
 
@@ -342,7 +357,9 @@ Built on upstream **ArcaneChat v2.56.0**.
 - **Family backup-name grammar** — `shiroikuma-arcanechat_<yyyy-MM-dd_HH-mm-ss>.zip`, so every
   sister app's backups sort uniformly in one directory.
 
-## 白い熊 ArcaneChat 2.56.0+9 — 2026-07-24
+## 2.56.0+9 — 2026-07-24
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.56.0**.
 
@@ -352,13 +369,17 @@ Built on upstream **ArcaneChat v2.56.0**.
 - The export engine became **streaming** (backups are too large to hold in memory), and the
   Export/Import dialogs now end in a success dialog that closes the whole chain.
 
-## 白い熊 ArcaneChat 2.56.0+6 — 2026-07-24
+## 2.56.0+6 — 2026-07-24
+
+### 白い熊 ArcaneChat
 
 **Rebased onto upstream ArcaneChat v2.56.0** (from v2.53.0). Upstream's multi-file-attach rework
 removed `AttachButtonLongClickListener`, so the fork's attach buttons are click-only now. No fork
 features changed.
 
-## 白い熊 ArcaneChat 2.53.0+8 — 2026-07-24
+## 2.53.0+8 — 2026-07-24
+
+### 白い熊 ArcaneChat
 
 Built on upstream **ArcaneChat v2.53.0**.
 
@@ -370,7 +391,9 @@ Built on upstream **ArcaneChat v2.53.0**.
 - **Chat-list toolbar accented** — title, subtitle and every menu icon; a **long press on the ⋮
   button** opens the UI page directly.
 
-## 白い熊 ArcaneChat 2.53.0+5 — 2026-07-02
+## 2.53.0+5 — 2026-07-02
+
+### 白い熊 ArcaneChat
 
 The first published fork release, built on upstream **ArcaneChat v2.53.0**. Everything the fork adds
 to stock, as of that build:

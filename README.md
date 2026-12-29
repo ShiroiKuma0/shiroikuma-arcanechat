@@ -10,7 +10,7 @@ A fork of [ArcaneChat for Android](https://github.com/ArcaneChat/android) with *
 
 Installs **side-by-side** with official ArcaneChat (app id `shiroikuma.arcanechat`).
 
-**📥 Latest release: [`2.69.0+002`](https://github.com/ShiroiKuma0/arcanechat/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/arcanechat/releases)
+**📥 Latest release: [`2.69.0+002`](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases)
 
 </div>
 
@@ -85,12 +85,12 @@ A fork of [ArcaneChat for Android](https://github.com/ArcaneChat/android) (app i
 ## Building
 
 ```bash
-git clone --recursive git@github.com:ShiroiKuma0/arcanechat.git
-cd arcanechat && git checkout custom
+git clone --recursive git@github.com:ShiroiKuma0/shiroikuma-arcanechat.git
+cd shiroikuma-arcanechat && git checkout custom
 # Rust core (arm64), then the foss flavor:
 rustup target add aarch64-linux-android --toolchain "$(cat scripts/rust-toolchain)"
 scripts/ndk-make.sh arm64-v8a
 ./gradlew assembleFossRelease -PABI_FILTER=arm64-v8a
 ```
 
-Requires JDK 17+, the Android SDK with NDK `27.0.12077973`, and rustup. Release signing reads the `DC_RELEASE_*` properties from `~/.gradle/gradle.properties`.
+Requires JDK 17+, the Android SDK with NDK `27.0.12077973`, and rustup. Release signing reads the `DC_RELEASE_*` properties; the fork's own build, `tools/shiroikuma/build.sh`, takes them from a gitignored `keystore.properties`.
