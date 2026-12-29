@@ -6,11 +6,11 @@
 
 **A fully re-themeable ArcaneChat — every colour, font, and surface yours, plus automation hooks no stock messenger has.**
 
-A fork of [ArcaneChat for Android](https://github.com/ArcaneChat/android) with **major additions**: the **black-yellow theme** of the 白い熊 family with **114 settable colour roles**, pill buttons, pill menus and outlined switches throughout, per-surface fonts, **configurable delivery ticks**, selectable chat-list styles, full export/import of **accounts and every setting**, **automation hooks** that let a companion app back this one up — data and all — and restore it onto a wiped phone, a companion-app "protected contacts" privacy channel, and profile copy conveniences.
+A fork of [ArcaneChat for Android](https://github.com/ArcaneChat/android) with **major additions**: the **black-yellow theme** of the 白い熊 family with **119 settable colour roles**, pill buttons, pill menus and outlined switches throughout, per-surface fonts, **configurable delivery ticks**, selectable chat-list styles, full export/import of **accounts and every setting**, **automation hooks** that let a companion app back this one up — data and all — and restore it onto a wiped phone, a companion-app "protected contacts" privacy channel, and profile copy conveniences.
 
 Installs **side-by-side** with official ArcaneChat (app id `shiroikuma.arcanechat`).
 
-**📥 Latest release: [`2.69.0+002`](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases)
+**📥 Latest release: [`2.69.0+005`](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases)
 
 </div>
 
@@ -18,13 +18,15 @@ Installs **side-by-side** with official ArcaneChat (app id `shiroikuma.arcanecha
 
 ## 🎨 Every surface, your colours
 
-A dedicated **白い熊 ArcaneChat UI** settings page (reachable from the chat-list menu, Settings, or a **long-press on the toolbar's ⋮ button**) controls the app's whole look through **114 colour roles in 16 sections**: every kind of text, frame, ground, icon, divider and control state has a role of its own — buttons, dialogs, switches, menus, lists, bars, message bubbles (incoming and outgoing apart), the chat list, the call screen — each picked with a live RGB/hex colour picker and each with its own **Default** button. Defaults are the fork's signature **yellow-on-black**; **Reset all colours** restores them.
+A dedicated **白い熊 ArcaneChat UI** settings page (reachable from the chat-list menu, Settings, or a **long-press on the toolbar's ⋮ button**) controls the app's whole look through **119 colour roles in 17 sections**: every kind of text, frame, ground, icon, divider and control state has a role of its own — buttons, dialogs, switches, menus, lists, bars, toasts, message bubbles (incoming and outgoing apart), the chat list, the call screen — each picked with a live RGB/hex colour picker and each with its own **Default** button. Defaults are the fork's signature **yellow-on-black**; **Reset all colours** restores them.
 
 The page itself is built to be found in: a **chip index** of its sections on top (tap to jump, long-press to drag the sections into your own order), **folding sections** with coloured icons, and a pill that opens the app's own settings.
 
 ## 💊 Pills everywhere
 
 Every button in the app is an **outlined pill** — never filled, the main action with a thick frame, delete actions in red — in screens and in every dialog. Every switch is an outlined pill with a dot. Every menu, from the toolbar's ⋮ to a long-press, is a list of **pill rows with a coloured icon**, a › where a row opens something, and an outlined switch on toggle rows.
+
+Even a **toast** is a pill in colours of its own, and so is the bar that offers “undo”. The duration lists of “Mute” and “Share location” are pill rows with a clock; the action rows of a profile and the rows of the profile switcher carry an icon coloured by what the row does.
 
 The palette is disciplined: black is **`#000000`** on every surface — toolbars, dialogs, the compose bar, date pills, the scroll-to-bottom button — never a near-black that reads greenish next to the yellow, and yellow is **`#FFFF00`**, never amber. Every dialog in the app carries the accent border, including ones deep inside stock ArcaneChat.
 
@@ -63,6 +65,10 @@ The chat list has **six selectable row styles** — rounded cards, filled cards,
 The call screen wears the same palette as everything else: mute, camera, speaker, and switch-camera are **black discs with an accent border and an accent glyph** instead of stock's gray-on-white circles — each a colour role like every other surface. Hang up is an unmistakable **red ring**. The speaker button is a plain **speaker ⇄ earpiece toggle** now, one tap per flip, with the full audio-device picker still one **long press** away for a bluetooth or wired headset.
 
 An incoming call matches: the caller's avatar sits in an **accent ring**, and the Audio / Video answer-mode chips are black with an accent border, the chosen one filling **solid accent with a black label** — no washed-out half-transparent state. Answer and Decline are unfilled rings in **green and red**, because accept and reject should never need a second look.
+
+## 🔗 A screenshot that leads back to the conversation
+
+A companion app may ask which conversation is on the screen and gets its name and a link, `shiroikuma-arcanechat://conversation/<profile>/<chat>` — **never a word of a message**. Kept with a screenshot, the link opens that conversation again. The chat list, the settings and a call give no link, and a conversation with a protected contact answers only that it is private. The contract is in [`docs/automation.md`](docs/automation.md).
 
 ## 🛡️ Protected contacts (companion automation)
 

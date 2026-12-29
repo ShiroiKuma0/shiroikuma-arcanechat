@@ -7,9 +7,12 @@ Every release is built from the `custom` branch on the upstream release named in
 flavor, `arm64-v8a`, app id `shiroikuma.arcanechat`, signed with the fork's key, so that it
 installs beside official ArcaneChat.
 
-## Unreleased
+## 2.69.0+005 — 2026-12-29
 
 ### 白い熊 ArcaneChat
+
+Built on upstream **ArcaneChat v2.69.0**, the same release as 2.69.0+002. 2.69.0+003 and
+2.69.0+004 were test builds and were not published; what they brought is listed here.
 
 - **A screenshot of a conversation can lead back to it.** The automation provider answers the new
   method `screen_state`: while a conversation is in front, its name and a link,
@@ -41,6 +44,15 @@ installs beside official ArcaneChat.
   screen, and the toast's ground, frame and text (119 roles in 17 sections).
 - The build moved to `tools/shiroikuma/build.sh`; the version code is now a plain number that
   rises by one with every build, and the build no longer leaves rebranded files in the tree.
+- The build counter and the version code are kept in `gradle.properties`; signing reads its
+  values from a `keystore.properties` that is not in the repository.
+- The fork's history is this file, `CHANGELOG-shiroikuma.md`, one section per release; the
+  repository is named `shiroikuma-arcanechat` on GitHub, and GitHub Actions is switched off
+  for it, since every build is made locally.
+
+### Upstream ArcaneChat v2.69.0
+
+Nothing new: the base is the release 2.69.0+002 was built on.
 
 ## 2.69.0+002 — 2026-11-24
 
