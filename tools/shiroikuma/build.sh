@@ -88,5 +88,5 @@ fi
 apk=$(ls build/outputs/apk/foss/release/*-"$version".apk)
 cp -n "$apk" "$out"
 aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-"$aapt2" dump badging "$out" | head -1
+"$aapt2" dump badging "$out" | sed -n 1p
 echo ">>> $out"
