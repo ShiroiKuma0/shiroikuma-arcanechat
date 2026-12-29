@@ -2,7 +2,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:left="0dp">
         <shape android:shape="rectangle">
-            <solid android:color="#10ffffff" />
+            <solid android:color="@color/sk_role_list_divider" />
             <size android:height="1px" />
         </shape>
     </item>

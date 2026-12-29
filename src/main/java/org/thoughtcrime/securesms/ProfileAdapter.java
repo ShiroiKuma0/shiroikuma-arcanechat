@@ -242,6 +242,8 @@ public class ProfileAdapter extends RecyclerView.Adapter {
       ProfileTextItem item = (ProfileTextItem) holder.itemView;
       item.setOnClickListener(view -> clickListener.onSettingsClicked(data.viewType));
       item.set(data.label, data.icon, true);
+      // shiroikuma fork: the row's icon in the colour of what the row does.
+      org.thoughtcrime.securesms.shiroikuma.SkRowIcons.profile(item, data.viewType);
       if (data.viewType == ITEM_ALL_MEDIA_BUTTON && dcChat != null) {
         Util.runOnAnyBackgroundThread(
             () -> {

@@ -15,8 +15,9 @@ import androidx.core.graphics.ColorUtils;
 
 /**
  * shiroikuma fork: the fork's own shapes, built in code from the colour roles - no XML drawable
- * holds their colours. The rows of the chat list in their six styles, the message bar's frame
- * and the rings of its buttons.
+ * holds their colours. The rows of the chat list in their six styles, the panels of dialogs and
+ * menus, the message bar's frame and the rings of its buttons, of the file chip and of the call
+ * screen's controls.
  */
 public final class SkShapes {
   private SkShapes() {}
@@ -65,5 +66,64 @@ public final class SkShapes {
     mask.setColor(Color.WHITE);
     if (boxed) mask.setCornerRadius(12 * d);
     return new RippleDrawable(ColorStateList.valueOf(SkRoles.alpha(frame, 0.3f)), states, mask);
+  }
+
+  private static int px(@NonNull Context c, float dp) {
+    return Math.max(1, Math.round(dp * c.getResources().getDisplayMetrics().density));
+  }
+
+  /** A panel that stands free over the screen - a dialog, a menu: ground, 2 dp frame, 8 dp corners. */
+  @NonNull
+  public static Drawable panel(@NonNull Context c, @NonNull SkRole ground, @NonNull SkRole frame) {
+    GradientDrawable g = new GradientDrawable();
+    g.setColor(SkRoles.get(c, ground));
+    g.setStroke(px(c, 2), SkRoles.get(c, frame));
+    g.setCornerRadius(px(c, 8));
+    return g;
+  }
+
+  /** The message bar: its ground inside a 2 dp frame. */
+  @NonNull
+  public static Drawable composeBar(@NonNull Context c) {
+    GradientDrawable g = new GradientDrawable();
+    g.setColor(SkRoles.get(c, SkRole.COMPOSE_GROUND));
+    g.setStroke(px(c, 2), SkRoles.get(c, SkRole.COMPOSE_FRAME));
+    return g;
+  }
+
+  /** A round button that is never filled: the ground inside a ring. */
+  @NonNull
+  public static Drawable ring(@ColorInt int ground, @ColorInt int ring, int widthPx) {
+    GradientDrawable g = new GradientDrawable();
+    g.setShape(GradientDrawable.OVAL);
+    g.setColor(ground);
+    g.setStroke(widthPx, ring);
+    return g;
+  }
+
+  /** The send and attach button at the end of the message bar. */
+  @NonNull
+  public static Drawable sendButton(@NonNull Context c) {
+    return ring(
+        SkRoles.get(c, SkRole.COMPOSE_GROUND), SkRoles.get(c, SkRole.SEND_RING), px(c, 1.5f));
+  }
+
+  /** The chip a file's glyph sits in, inside a message. */
+  @NonNull
+  public static Drawable fileChip(@NonNull Context c) {
+    return ring(SkRoles.get(c, SkRole.BACKGROUND), SkRoles.get(c, SkRole.DOC_ICON), px(c, 1.5f));
+  }
+
+  /** A control of the call screen: ground, ring, and a ripple in the ring's colour. */
+  @NonNull
+  public static Drawable callControl(@NonNull Context c) {
+    int ring = SkRoles.get(c, SkRole.CALL_RING);
+    GradientDrawable mask = new GradientDrawable();
+    mask.setShape(GradientDrawable.OVAL);
+    mask.setColor(Color.WHITE);
+    return new RippleDrawable(
+        ColorStateList.valueOf(SkRoles.alpha(ring, 0.3f)),
+        ring(SkRoles.get(c, SkRole.CALL_GROUND), ring, px(c, 2)),
+        mask);
   }
 }

@@ -33,6 +33,9 @@ public class DocumentView extends FrameLayout {
       @NonNull Context context, @Nullable AttributeSet attrs, @AttrRes int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     inflate(context, R.layout.document_view, this);
+    // shiroikuma fork: the chip around the file glyph is drawn in code, from roles.
+    findViewById(R.id.document_button)
+        .setBackground(org.thoughtcrime.securesms.shiroikuma.SkShapes.fileChip(context));
 
     this.fileName = findViewById(R.id.file_name);
     this.fileSize = findViewById(R.id.file_size);

@@ -74,6 +74,11 @@
     </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
 
     <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
+        android:key="sk_sec_toasts"
+        android:title="@string/sk_section_toasts">
+    </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
+
+    <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
         android:key="sk_sec_switches"
         android:title="@string/sk_section_switches">
     </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>

@@ -6,6 +6,7 @@
     <string name="sk_section_buttons">Buttons</string>
     <string name="sk_section_bars">Bars</string>
     <string name="sk_section_dialogs">Dialogs</string>
+    <string name="sk_section_toasts">Toasts</string>
     <string name="sk_section_switches">Switches</string>
     <string name="sk_section_lists">Lists</string>
     <string name="sk_section_menus">Menus</string>
@@ -47,6 +48,9 @@
     <string name="sk_role_dialog_text">Dialog text</string>
     <string name="sk_role_dialog_button_frame">Dialog button frame</string>
     <string name="sk_role_dialog_button_text">Dialog button label</string>
+    <string name="sk_role_toast_ground">Ground</string>
+    <string name="sk_role_toast_frame">Frame</string>
+    <string name="sk_role_toast_text">Text</string>
     <string name="sk_role_switch_on_frame">On: outline</string>
     <string name="sk_role_switch_on_dot">On: dot</string>
     <string name="sk_role_switch_off_frame">Off: outline</string>
@@ -101,6 +105,7 @@
     <string name="sk_role_pinned_banner_ground">Pinned message bar: ground</string>
     <string name="sk_role_pinned_banner_text">Pinned message bar: text</string>
     <string name="sk_role_pinned_banner_icon">Pinned message bar: pin</string>
+    <string name="sk_role_quote_close_ground">Quote: ground of the close button</string>
     <string name="sk_role_audio">Voice message controls</string>
     <string name="sk_role_doc_icon">File chip</string>
     <string name="sk_role_compose_ground">Ground</string>
@@ -117,6 +122,7 @@
     <string name="sk_role_call_ring">Control ring</string>
     <string name="sk_role_call_glyph">Control glyph</string>
     <string name="sk_role_call_ground">Control ground</string>
+    <string name="sk_role_call_text">Name and status</string>
     <string name="sk_role_call_answer">Answer</string>
     <string name="sk_role_call_decline">Decline and hang up</string>
     <string name="sk_role_heading">Section heading</string>

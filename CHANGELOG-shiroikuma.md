@@ -20,6 +20,25 @@ installs beside official ArcaneChat.
 - **The link opens the conversation** through a new exported activity that has no screen of its
   own and can send or change nothing. A conversation that is gone opens the chat list.
 - The contract is described in `docs/automation.md`.
+- **The theme's open items are closed.** The shapes the fork brought are drawn in code from the
+  colour roles — the message bar's frame, the send button's ring, the file chip, the call
+  screen's controls, and the panels of dialogs and menus (from Android 7 on) — so a changed role
+  reaches them on every system, not only where the colour table works.
+- **Upstream's last literal colours name a role**: the welcome screen is black instead of
+  purple, the jump-to button has a ring, the close button of a quote, the list dividers, the
+  frame of an attachment's preview, the delete disc of the avatar chooser, the tabs of the
+  media, QR and sticker screens, and the name and status on the call screen.
+- **Icons by role** on the action rows of a profile (mail, media, message) and on every row of
+  the profile switcher (a person, a muted bell, the plus of “Add profile”); the muted glyph in
+  the chat list is drawn in its role's colour instead of a grey bitmap.
+- **Toasts in the theme.** Every toast of the app is a pill with a ground, a frame and a text
+  colour of its own, set in the new section “Toasts” of the UI page — the one rose section. The
+  bar that offers “undo” takes the same colours. A toast sent while the app is not in front is
+  still the system's.
+- **The duration lists of “Mute” and “Share location”** are icon pills like the rows of a menu;
+  the rows of a choice list in a dialog take their label and mark colours from the roles.
+- Five new colour roles: the ground of a quote's close button, the name and status of the call
+  screen, and the toast's ground, frame and text (119 roles in 17 sections).
 - The build moved to `tools/shiroikuma/build.sh`; the version code is now a plain number that
   rises by one with every build, and the build no longer leaves rebranded files in the tree.
 

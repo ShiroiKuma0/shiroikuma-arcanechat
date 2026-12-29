@@ -135,11 +135,52 @@ public class SkViewInflater extends AppCompatViewInflater {
     return v;
   }
 
+  /**
+   * A row of a choice list in a dialog (one of several, or several of many): its label and its
+   * selection mark in their own roles. A mark stays a mark - it is never drawn as a switch.
+   */
+  @NonNull
+  @Override
+  protected androidx.appcompat.widget.AppCompatCheckedTextView createCheckedTextView(
+      Context context, AttributeSet attrs) {
+    androidx.appcompat.widget.AppCompatCheckedTextView v =
+        super.createCheckedTextView(context, attrs);
+    try {
+      v.setTextColor(SkRoles.get(context, SkRole.MARK_LABEL));
+      androidx.core.widget.CheckedTextViewCompat.setCheckMarkTintList(
+          v,
+          new ColorStateList(
+              new int[][] {new int[] {android.R.attr.state_checked}, new int[0]},
+              new int[] {
+                SkRoles.get(context, SkRole.CHECK_ON), SkRoles.get(context, SkRole.CHECK_OFF)
+              }));
+    } catch (Throwable ignore) {
+    }
+    return v;
+  }
+
   @Nullable
   @Override
   protected View createView(Context context, String name, AttributeSet attrs) {
     try {
       switch (name) {
+        case "com.google.android.material.snackbar.Snackbar$SnackbarLayout":
+          {
+            // The bar that offers "undo" is a brief flash like a toast: the toast's roles.
+            View bar = new com.google.android.material.snackbar.Snackbar.SnackbarLayout(context, attrs);
+            ViewCompat.setBackgroundTintList(bar, null);
+            bar.setBackground(SkShapes.panel(context, SkRole.TOAST_GROUND, SkRole.TOAST_FRAME));
+            return bar;
+          }
+        case "com.google.android.material.textview.MaterialTextView":
+          {
+            if (idOf(attrs) == com.google.android.material.R.id.snackbar_text) {
+              TextView t = new com.google.android.material.textview.MaterialTextView(context, attrs);
+              t.setTextColor(SkRoles.get(context, SkRole.TOAST_TEXT));
+              return t;
+            }
+            break;
+          }
         case "androidx.appcompat.widget.SwitchCompat":
           {
             SwitchCompat sw = new SwitchCompat(context, attrs);

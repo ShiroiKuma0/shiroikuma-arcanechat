@@ -105,6 +105,9 @@ public class AccountSelectionListItem extends LinearLayout {
 
     nameView.setCompoundDrawablesWithIntrinsicBounds(
         isMuted ? R.drawable.ic_volume_off_grey600_18dp : 0, 0, 0, 0);
+    // shiroikuma fork: one icon column - a person, the muted bell, or the plus of "add".
+    org.thoughtcrime.securesms.shiroikuma.SkRowIcons.account(
+        nameView, accountId == DcContact.DC_CONTACT_ID_ADD_ACCOUNT, isMuted);
 
     setSelected(selected);
     if (selected) {

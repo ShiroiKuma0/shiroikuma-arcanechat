@@ -27,6 +27,7 @@ SECTIONS = [
     ("BUTTONS", "Buttons", "ボタン"),
     ("BARS", "Bars", "バー"),
     ("DIALOGS", "Dialogs", "ダイアログ"),
+    ("TOASTS", "Toasts", "トースト"),
     ("SWITCHES", "Switches", "スイッチ"),
     ("LISTS", "Lists", "リスト"),
     ("MENUS", "Menus", "メニュー"),
@@ -102,6 +103,11 @@ role("DIALOG_TITLE", "DIALOGS", "=TEXT", "Dialog title", "ダイアログの題�
 role("DIALOG_TEXT", "DIALOGS", "=TEXT", "Dialog text", "ダイアログの本文", attrs=["textColorAlertDialogListItem"])
 role("DIALOG_BUTTON_FRAME", "DIALOGS", "=BUTTON_FRAME", "Dialog button frame", "ダイアログのボタンの枠")
 role("DIALOG_BUTTON_TEXT", "DIALOGS", "=BUTTON_TEXT", "Dialog button label", "ダイアログのボタンの文字")
+
+# ---- Toasts (and the bar that offers "undo")
+role("TOAST_GROUND", "TOASTS", "=BACKGROUND", "Ground", "地")
+role("TOAST_FRAME", "TOASTS", "=ACCENT", "Frame", "枠")
+role("TOAST_TEXT", "TOASTS", "=TEXT", "Text", "文字")
 
 # ---- Switches
 role("SWITCH_ON_FRAME", "SWITCHES", "=ACCENT", "On: outline", "オン：輪郭")
@@ -190,6 +196,7 @@ role("PINNED_BANNER_GROUND", "CONVERSATION", "=BACKGROUND", "Pinned message bar:
 role("PINNED_BANNER_TEXT", "CONVERSATION", "=TEXT", "Pinned message bar: text", "固定メッセージのバー：文字")
 role("PINNED_BANNER_ICON", "CONVERSATION", "=ACCENT", "Pinned message bar: pin", "固定メッセージのバー：ピン",
      names=["pinned_icon"])
+role("QUOTE_CLOSE_GROUND", "CONVERSATION", "@25:ACCENT", "Quote: ground of the close button", "引用：閉じるボタンの地")
 role("AUDIO", "CONVERSATION", "=ACCENT", "Voice message controls", "音声メッセージの操作部", names=["audio_icon"])
 role("DOC_ICON", "CONVERSATION", "=ACCENT", "File chip", "ファイルの印", names=["document_icon"])
 
@@ -214,6 +221,7 @@ role("TICK_FAILED", "TICKS", "#FF0000", "Failed", "失敗", storage="pref_ticks_
 role("CALL_RING", "CALLS", "=ACCENT", "Control ring", "操作ボタンの輪")
 role("CALL_GLYPH", "CALLS", "=CALL_RING", "Control glyph", "操作ボタンの記号")
 role("CALL_GROUND", "CALLS", "=BACKGROUND", "Control ground", "操作ボタンの地")
+role("CALL_TEXT", "CALLS", "=TEXT", "Name and status", "名前と状態")
 role("CALL_ANSWER", "CALLS", "#00A550", "Answer", "応答", names=["calls_green"])
 role("CALL_DECLINE", "CALLS", "#FF0000", "Decline and hang up", "拒否と終了", names=["calls_red"])
 

@@ -4,6 +4,6 @@
     android:shape="rectangle">
     <stroke
         android:width="2px"
-        android:color="@color/white" />
+        android:color="@color/sk_role_button_frame" />
     <corners android:radius="8dp" />
 </shape>

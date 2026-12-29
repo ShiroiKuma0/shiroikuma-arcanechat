@@ -938,6 +938,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     {"buttons", SkIcons.Icon.POINTER, SkRole.SECTION_CONTROLS, SkRole.Section.BUTTONS},
     {"bars", SkIcons.Icon.DESKTOP, SkRole.SECTION_FRAME, SkRole.Section.BARS},
     {"dialogs", SkIcons.Icon.BUBBLE, SkRole.SECTION_REACH, SkRole.Section.DIALOGS},
+    {"toasts", SkIcons.Icon.FLASH, SkRole.SECTION_FLASH, SkRole.Section.TOASTS},
     {"switches", SkIcons.Icon.TOGGLE, SkRole.SECTION_CONTROLS, SkRole.Section.SWITCHES},
     {"lists", SkIcons.Icon.LIST, SkRole.SECTION_FRAME, SkRole.Section.LISTS},
     {"menus", SkIcons.Icon.LAYERS, SkRole.SECTION_REACH, SkRole.Section.MENUS},

@@ -88,6 +88,10 @@ public class InputPanel extends ConstraintLayout
     this.quickCameraToggle = findViewById(R.id.quick_camera_toggle);
     this.quickAudioToggle = findViewById(R.id.quick_audio_toggle);
     this.buttonToggle = findViewById(R.id.button_toggle);
+    // shiroikuma fork: the bar's frame and the send button's ring are drawn in code, from roles.
+    setBackground(org.thoughtcrime.securesms.shiroikuma.SkShapes.composeBar(getContext()));
+    this.buttonToggle.setBackground(
+        org.thoughtcrime.securesms.shiroikuma.SkShapes.sendButton(getContext()));
     this.recordingContainer = findViewById(R.id.recording_container);
     this.recordLockCancel = findViewById(R.id.record_cancel);
     this.recordTime = new RecordTime(findViewById(R.id.record_time));

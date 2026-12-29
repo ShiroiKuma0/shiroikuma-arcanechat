@@ -379,3 +379,63 @@ String getNdkArch() {
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:-options']
 }
+
+// shiroikuma fork: the app's toasts are drawn in their own colour roles (shiroikuma/SkToast).
+// Rather than edit upstream's ninety-odd call sites, the build rewrites every
+// "Toast.makeText(...)" of the app's own classes to the method of the same shape in SkToast -
+// so upstream's sources stay untouched and a toast upstream adds later is covered by itself.
+// Libraries are left alone (scope PROJECT), and SkToast itself, which falls back to the real one.
+abstract class SkToastRewire implements com.android.build.api.instrumentation.AsmClassVisitorFactory<com.android.build.api.instrumentation.InstrumentationParameters.None> {
+    @Override
+    org.objectweb.asm.ClassVisitor createClassVisitor(
+            com.android.build.api.instrumentation.ClassContext classContext,
+            org.objectweb.asm.ClassVisitor next) {
+        return new SkToastClassVisitor(next)
+    }
+
+    @Override
+    boolean isInstrumentable(com.android.build.api.instrumentation.ClassData classData) {
+        return classData.className != 'org.thoughtcrime.securesms.shiroikuma.SkToast'
+    }
+}
+
+class SkToastClassVisitor extends org.objectweb.asm.ClassVisitor {
+    SkToastClassVisitor(org.objectweb.asm.ClassVisitor next) {
+        super(org.objectweb.asm.Opcodes.ASM9, next)
+    }
+
+    @Override
+    org.objectweb.asm.MethodVisitor visitMethod(
+            int access, String name, String descriptor, String signature, String[] exceptions) {
+        org.objectweb.asm.MethodVisitor mv =
+                super.visitMethod(access, name, descriptor, signature, exceptions)
+        return mv == null ? null : new SkToastMethodVisitor(mv)
+    }
+}
+
+class SkToastMethodVisitor extends org.objectweb.asm.MethodVisitor {
+    SkToastMethodVisitor(org.objectweb.asm.MethodVisitor next) {
+        super(org.objectweb.asm.Opcodes.ASM9, next)
+    }
+
+    @Override
+    void visitMethodInsn(
+            int opcode, String owner, String name, String descriptor, boolean isInterface) {
+        String target = owner
+        if (opcode == org.objectweb.asm.Opcodes.INVOKESTATIC
+                && owner == 'android/widget/Toast' && name == 'makeText') {
+            target = 'org/thoughtcrime/securesms/shiroikuma/SkToast'
+        }
+        super.visitMethodInsn(opcode, target, name, descriptor, isInterface)
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.instrumentation.transformClassesWith(
+                SkToastRewire,
+                com.android.build.api.instrumentation.InstrumentationScope.PROJECT) { }
+        variant.instrumentation.setAsmFramesComputationMode(
+                com.android.build.api.instrumentation.FramesComputationMode.COPY_FRAMES)
+    }
+}

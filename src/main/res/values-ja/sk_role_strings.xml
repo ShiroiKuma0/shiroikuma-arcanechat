@@ -6,6 +6,7 @@
     <string name="sk_section_buttons">ボタン</string>
     <string name="sk_section_bars">バー</string>
     <string name="sk_section_dialogs">ダイアログ</string>
+    <string name="sk_section_toasts">トースト</string>
     <string name="sk_section_switches">スイッチ</string>
     <string name="sk_section_lists">リスト</string>
     <string name="sk_section_menus">メニュー</string>
@@ -47,6 +48,9 @@
     <string name="sk_role_dialog_text">ダイアログの本文</string>
     <string name="sk_role_dialog_button_frame">ダイアログのボタンの枠</string>
     <string name="sk_role_dialog_button_text">ダイアログのボタンの文字</string>
+    <string name="sk_role_toast_ground">地</string>
+    <string name="sk_role_toast_frame">枠</string>
+    <string name="sk_role_toast_text">文字</string>
     <string name="sk_role_switch_on_frame">オン：輪郭</string>
     <string name="sk_role_switch_on_dot">オン：点</string>
     <string name="sk_role_switch_off_frame">オフ：輪郭</string>
@@ -101,6 +105,7 @@
     <string name="sk_role_pinned_banner_ground">固定メッセージのバー：地</string>
     <string name="sk_role_pinned_banner_text">固定メッセージのバー：文字</string>
     <string name="sk_role_pinned_banner_icon">固定メッセージのバー：ピン</string>
+    <string name="sk_role_quote_close_ground">引用：閉じるボタンの地</string>
     <string name="sk_role_audio">音声メッセージの操作部</string>
     <string name="sk_role_doc_icon">ファイルの印</string>
     <string name="sk_role_compose_ground">地</string>
@@ -117,6 +122,7 @@
     <string name="sk_role_call_ring">操作ボタンの輪</string>
     <string name="sk_role_call_glyph">操作ボタンの記号</string>
     <string name="sk_role_call_ground">操作ボタンの地</string>
+    <string name="sk_role_call_text">名前と状態</string>
     <string name="sk_role_call_answer">応答</string>
     <string name="sk_role_call_decline">拒否と終了</string>
     <string name="sk_role_heading">セクションの見出し</string>

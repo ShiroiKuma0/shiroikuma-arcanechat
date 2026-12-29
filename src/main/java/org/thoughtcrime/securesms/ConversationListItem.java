@@ -436,6 +436,8 @@ public class ConversationListItem extends RelativeLayout
         0,
         isVerified ? R.drawable.ic_verified : 0,
         0);
+    // shiroikuma fork: the muted glyph is drawn in code, in its role's colour (was a grey bitmap).
+    org.thoughtcrime.securesms.shiroikuma.SkRowIcons.muted(fromView, muted);
     fromView.setContentDescription(muted ? withStatus(fromView.getText(), R.string.muted) : null);
   }
 

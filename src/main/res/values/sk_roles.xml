@@ -32,6 +32,9 @@
     <color name="sk_role_dialog_text">#FFFFFF00</color>
     <color name="sk_role_dialog_button_frame">#FFFFFF00</color>
     <color name="sk_role_dialog_button_text">#FFFFFF00</color>
+    <color name="sk_role_toast_ground">#FF000000</color>
+    <color name="sk_role_toast_frame">#FFFFFF00</color>
+    <color name="sk_role_toast_text">#FFFFFF00</color>
     <color name="sk_role_switch_on_frame">#FFFFFF00</color>
     <color name="sk_role_switch_on_dot">#FFFFFF00</color>
     <color name="sk_role_switch_off_frame">#FF8C8C00</color>
@@ -86,6 +89,7 @@
     <color name="sk_role_pinned_banner_ground">#FF000000</color>
     <color name="sk_role_pinned_banner_text">#FFFFFF00</color>
     <color name="sk_role_pinned_banner_icon">#FFFFFF00</color>
+    <color name="sk_role_quote_close_ground">#40FFFF00</color>
     <color name="sk_role_audio">#FFFFFF00</color>
     <color name="sk_role_doc_icon">#FFFFFF00</color>
     <color name="sk_role_compose_ground">#FF000000</color>
@@ -102,6 +106,7 @@
     <color name="sk_role_call_ring">#FFFFFF00</color>
     <color name="sk_role_call_glyph">#FFFFFF00</color>
     <color name="sk_role_call_ground">#FF000000</color>
+    <color name="sk_role_call_text">#FFFFFF00</color>
     <color name="sk_role_call_answer">#FF00A550</color>
     <color name="sk_role_call_decline">#FFFF0000</color>
     <color name="sk_role_heading">#FFFFFF00</color>

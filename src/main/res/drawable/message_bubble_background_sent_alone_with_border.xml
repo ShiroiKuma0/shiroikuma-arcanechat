@@ -6,7 +6,7 @@
         <shape android:shape="rectangle">
             <stroke
                 android:width="1dp"
-                android:color="#55888888" />
+                android:color="@color/sk_role_compose_frame" />
             <corners
                 android:topLeftRadius="@dimen/message_corner_radius"
                 android:topRightRadius="@dimen/message_corner_radius"

@@ -358,6 +358,12 @@ public class CallActivity extends AppCompatActivity {
    */
   private void styleCallActions() {
     float d = getResources().getDisplayMetrics().density;
+    // The four round controls: ground, ring and ripple, drawn in code from roles.
+    for (View control : new View[] {muteButton, videoButton, speakerButton, switchCameraButton}) {
+      if (control != null) {
+        control.setBackground(org.thoughtcrime.securesms.shiroikuma.SkShapes.callControl(this));
+      }
+    }
     int ground =
         org.thoughtcrime.securesms.shiroikuma.SkRoles.get(
             this, org.thoughtcrime.securesms.shiroikuma.SkRole.CALL_GROUND);

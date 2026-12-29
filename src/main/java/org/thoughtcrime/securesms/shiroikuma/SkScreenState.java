@@ -54,6 +54,12 @@ public final class SkScreenState {
   /** The activity in front; read and written on the main thread only. */
   @Nullable private static WeakReference<Activity> resumed;
 
+  /** Whether one of the app's own screens is in front right now. */
+  public static boolean inFront() {
+    WeakReference<Activity> r = resumed;
+    return r != null && r.get() != null;
+  }
+
   /** Called once from the application: remembers which activity is in front. */
   public static void install(@NonNull Application app) {
     app.registerActivityLifecycleCallbacks(

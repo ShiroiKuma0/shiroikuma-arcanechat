@@ -41,7 +41,11 @@ public class MuteDialog {
           listener.onMuted(muteUntil);
         });
 
-    builder.show();
+    // shiroikuma fork: the duration rows are full-width icon pills, like the rows of a menu
+    org.thoughtcrime.securesms.shiroikuma.SkPills.actionList(
+        builder.show(),
+        org.thoughtcrime.securesms.shiroikuma.SkIcons.Icon.CLOCK,
+        org.thoughtcrime.securesms.shiroikuma.SkIcons.Does.BLOCK);
   }
 
   public interface MuteSelectionListener {

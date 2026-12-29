@@ -16,7 +16,7 @@
     android:paddingBottom="6dp"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:background="@drawable/input_panel_bg_bordered"
+    android:background="@null"
     android:elevation="1dp"
     android:outlineProvider="background">
 
@@ -155,7 +155,6 @@
         android:layout_height="40dp"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="6dp"
-        android:background="@drawable/send_button_bg"
         android:layout_gravity="bottom">
 
         <ImageButton

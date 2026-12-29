@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shiroikuma fork: a stub without a colour. The panel is drawn in code from the colour roles
+     by shiroikuma/SkPanels; the file of the same name in drawable/ serves Android 5 and 6. -->
+<drawable class="org.thoughtcrime.securesms.shiroikuma.SkPanels$Menu" />

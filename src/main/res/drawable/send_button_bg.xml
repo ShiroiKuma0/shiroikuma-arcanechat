@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- shiroikuma fork (Step 8): send/attach button - black fill with an accent border (was a solid
-     fab_color oval). The icon inside is tinted ?attr/colorAccent in the layout. -->
-<shape
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="@color/sk_role_compose_ground" />
-    <stroke android:width="1.5dp" android:color="@color/sk_role_send_ring" />
-</shape>

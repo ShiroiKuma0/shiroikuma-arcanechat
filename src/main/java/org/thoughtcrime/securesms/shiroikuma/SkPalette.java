@@ -36,8 +36,17 @@ public final class SkPalette {
   private static final WeakHashMap<Resources, Object> applied = new WeakHashMap<>();
   private static final WeakHashMap<Activity, Integer> activityEpoch = new WeakHashMap<>();
 
+  private static Application application;
+
+  /** The application, for a shape the platform builds without a context ({@link SkPanels}). */
+  @Nullable
+  public static Context app() {
+    return application;
+  }
+
   /** Called once from the application: every activity gets the palette before it inflates. */
   public static void install(@NonNull Application app) {
+    application = app;
     SkRoles.migrate(app);
     apply(app);
     app.registerActivityLifecycleCallbacks(
