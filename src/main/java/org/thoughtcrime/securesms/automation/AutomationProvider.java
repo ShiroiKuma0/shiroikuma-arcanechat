@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.thoughtcrime.securesms.BuildConfig;
+import org.thoughtcrime.securesms.shiroikuma.SkScreenState;
 import org.thoughtcrime.securesms.util.ShiroikumaExport;
 
 /**
@@ -58,6 +59,9 @@ public class AutomationProvider extends ContentProvider {
   public static final String METHOD_EXPORT = "export";
   public static final String METHOD_IMPORT = "import";
   public static final String METHOD_CANCEL = "cancel";
+
+  /** Which conversation is on the screen, as a link that opens it; see {@link SkScreenState}. */
+  public static final String METHOD_SCREEN_STATE = SkScreenState.METHOD;
 
   public static final String KEY_RESULT = "result";
   public static final String KEY_FD = "fd";
@@ -125,6 +129,8 @@ public class AutomationProvider extends ContentProvider {
           return start(ctx, extras, true);
         case METHOD_CANCEL:
           return cancel(extras);
+        case METHOD_SCREEN_STATE:
+          return SkScreenState.call(ctx);
         default:
           return result("ERROR:unknown method: " + method);
       }

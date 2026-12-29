@@ -11,6 +11,18 @@ installs beside official ArcaneChat.
 
 ### 白い熊 ArcaneChat
 
+- **A screenshot of a conversation can lead back to it.** The automation provider answers the new
+  method `screen_state`: while a conversation is in front, its name and a link,
+  `shiroikuma-arcanechat://conversation/<profile>/<chat>` — and never a word of a message.
+  白い熊 自由作業盤 asks it at the moment of a screenshot and keeps the link with the picture. The
+  chat list, the settings and a call give no link; a conversation with a protected contact
+  answers only that it is private.
+- **The link opens the conversation** through a new exported activity that has no screen of its
+  own and can send or change nothing. A conversation that is gone opens the chat list.
+- The contract is described in `docs/automation.md`.
+- The build moved to `tools/shiroikuma/build.sh`; the version code is now a plain number that
+  rises by one with every build, and the build no longer leaves rebranded files in the tree.
+
 ## 2.69.0+002 — 2026-11-24
 
 ### 白い熊 ArcaneChat

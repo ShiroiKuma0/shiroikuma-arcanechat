@@ -149,6 +149,8 @@ public class ApplicationContext extends Application {
     super.onCreate();
     // shiroikuma fork: the colour roles go over the resources before the first screen inflates.
     org.thoughtcrime.securesms.shiroikuma.SkPalette.install(this);
+    // shiroikuma fork: which activity is in front, for the screen_state automation method.
+    org.thoughtcrime.securesms.shiroikuma.SkScreenState.install(this);
 
     Thread.setDefaultUncaughtExceptionHandler(
         (thread, throwable) -> {

@@ -271,6 +271,25 @@
             android:parentActivityName=".ApplicationPreferencesActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
 
+        <!-- shiroikuma fork: opens one conversation from its own link,
+             shiroikuma-arcanechat://conversation/<profile>/<chat> - the link the screen_state
+             automation method gives for a screenshot. It only opens; it has no screen of its own.
+             Not BROWSABLE: a web page has no business opening a conversation. -->
+        <activity
+            android:name=".shiroikuma.SkOpenConversationActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="shiroikuma-arcanechat"
+                    android:host="conversation" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".WelcomeActivity"
             android:launchMode="singleTop"
