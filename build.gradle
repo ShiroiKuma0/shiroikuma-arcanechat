@@ -37,32 +37,16 @@ android {
     useLibrary 'org.apache.http.legacy'
 
     defaultConfig {
-        // shiroikuma fork versioning (adopted 2026-08-12, replaces the old "<upstreamCode> + N"
-        // scheme and its monotonic guard). Two knobs only - on an upstream rebase set
-        // shiroikumaUpstreamCode/Name to the new upstream values and reset shiroikumaBuild to 1:
-        //
-        //   versionCode = (upstreamCode - 27000000) * 100 + N      versionName = "<upstream>+<NNN>"
-        //
-        // The build counter therefore ALWAYS restarts at +001 for a new upstream release, with 99
-        // build slots per release, and the code still climbs because upstream's own code does.
-        // Why the two adjustments: Android's versionCode is a signed 32-bit int (max 2147483647),
-        // and upstream's code is already 8 digits - a plain "upstreamCode * 100" would be
-        // 3.0e9, over the ceiling - so the constant 27000000 prefix that upstream's code always
-        // carries is stripped first. For the same reason the per-ABI "* 10 + abi" override in
-        // the androidComponents block below is disabled for this fork (we ship a single ABI, so it
-        // only cost us a digit). Headroom: valid until upstream's code reaches ~48.4 million.
-        // The +N is zero-padded to three digits in versionName (family-wide rule); versionCode
-        // stays a plain integer.
-        def shiroikumaUpstreamCode = 30000758   // upstream v2.69.0
-        def shiroikumaUpstreamName = "2.69.0"
-        def shiroikumaBuild = 2
+        versionCode 30000758
+        versionName "2.69.0"
 
-        // NB: compute into a local first - "versionCode (a - b) * 100 + n" is parsed by Groovy as
-        // the method call versionCode(a - b), which then multiplies its null return value.
-        def shiroikumaCode = (shiroikumaUpstreamCode - 27000000) * 100 + shiroikumaBuild
-
-        versionCode shiroikumaCode
-        versionName shiroikumaUpstreamName + "+" + String.format("%03d", shiroikumaBuild)
+        // shiroikuma fork: upstream's two literals above stay as the rebase brings them. Ours
+        // come from gradle.properties, raised by tools/shiroikuma/build.sh with every build:
+        // the name is upstream's plus the build counter, the code is a plain number that only
+        // ever rises.
+        def shiroikumaUpstreamName = versionName
+        versionName shiroikumaUpstreamName + "+" + project.property("BUILD_NUMBER")
+        versionCode Integer.parseInt(project.property("FORK_VERSION_CODE").toString())
 
         applicationId "chat.delta.lite"
         multiDexEnabled true
