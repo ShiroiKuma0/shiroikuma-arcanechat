@@ -7,6 +7,36 @@ Every release is built from the `custom` branch on the upstream release named in
 flavor, `arm64-v8a`, app id `shiroikuma.arcanechat`, signed with the fork's key, so that it
 installs beside official ArcaneChat.
 
+## 2.69.0+006 — 2026-12-30
+
+### 白い熊 ArcaneChat
+
+Built on upstream **ArcaneChat v2.69.0**, the same release as 2.69.0+005.
+
+- **The call screen is a poster**, the same look as in 白い熊 臨電話. The other party’s picture is
+  shown whole, without a frame, runs to the edges of the screen and fades into the ground, with the
+  name over its lower end; without a picture there is a round stand-in. On the unfolded screen the
+  picture is at the left, the name and the buttons at the right.
+- **It says who, where and what:** the name, the address, this app’s own icon and name, the profile
+  the call is on, and the status, which becomes the **running time** once the call is connected.
+- **Ringing:** Silence, Message, On speaker and Block as small round buttons, and beneath them
+  Decline (left, filled red) and Answer (right, filled green). A video call also has Video: answer
+  it with the camera on, or without.
+- **During a call:** Mute, Speaker, Video and More, each with its label, and End alone beneath
+  them. A control that is on is filled. More holds the camera switch, the audio output and the way
+  to the conversation.
+- **No banner over the call screen.** With the permission “Display over other apps” the call
+  screen comes up by itself also while the phone is in use, and the call rings without a banner;
+  should the screen not come up within 1.5 seconds, the banner takes over.
+- **Settings:** the section “Call screen” of the UI page has the permission, three button sizes,
+  four fonts and sixteen colours. The default red of Decline and End is now `#D50000`.
+- Ten new colour roles, all of the call screen (129 roles in 17 sections). The button sizes and
+  fonts travel in the export with the other UI customizations.
+
+### Upstream ArcaneChat v2.69.0
+
+Nothing new: the base is the release 2.69.0+002 was built on.
+
 ## 2.69.0+005 — 2026-12-29
 
 ### 白い熊 ArcaneChat
