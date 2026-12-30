@@ -58,6 +58,7 @@ import org.thoughtcrime.securesms.components.FontPickerDialog;
 import org.thoughtcrime.securesms.components.SwitchPreferenceCompat;
 import org.thoughtcrime.securesms.components.TickGlyphDialog;
 import org.thoughtcrime.securesms.components.TickSizeDialog;
+import org.thoughtcrime.securesms.shiroikuma.SkCallSizeDialog;
 import org.thoughtcrime.securesms.util.FontUtil;
 import org.thoughtcrime.securesms.util.Prefs;
 import org.thoughtcrime.securesms.util.ResUtil;
@@ -159,6 +160,12 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     initializeFontPref(Prefs.FONT_LIST_DATE, "pref_font_list_date");
     initializeFontPref(Prefs.FONT_SETTINGS, "pref_font_settings");
 
+    initializeFontPref(Prefs.FONT_CALL_NAME, "pref_font_call_name");
+    initializeFontPref(Prefs.FONT_CALL_ADDRESS, "pref_font_call_address");
+    initializeFontPref(Prefs.FONT_CALL_STATUS, "pref_font_call_status");
+    initializeFontPref(Prefs.FONT_CALL_LABEL, "pref_font_call_label");
+    initializeCallPrefs();
+
     initializeTickPrefs();
 
     Preference addFontPref = findPreference("pref_font_add");
@@ -207,6 +214,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
   @Override
   public void onResume() {
     super.onResume();
+    refreshCallOverlay();
     refreshEximportRow();
   }
 
@@ -813,6 +821,51 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
               });
           return true;
         });
+  }
+
+  /** The call screen: the sizes of its round buttons, and the permission to come up by itself. */
+  private void initializeCallPrefs() {
+    for (String key :
+        new String[] {
+          Prefs.CALL_SIZE_DECISION, Prefs.CALL_SIZE_CONTROL, Prefs.CALL_SIZE_SMALL
+        }) {
+      Preference pref = findPreference(key);
+      if (pref == null) continue;
+      pref.setSummary(Prefs.getCallSize(getContext(), key) + " dp");
+      pref.setOnPreferenceClickListener(
+          p -> {
+            SkCallSizeDialog.show(
+                getContext(),
+                String.valueOf(p.getTitle()),
+                key,
+                () -> p.setSummary(Prefs.getCallSize(getContext(), key) + " dp"));
+            return true;
+          });
+    }
+    Preference overlay = findPreference("sk_call_overlay");
+    if (overlay != null) {
+      overlay.setOnPreferenceClickListener(
+          p -> {
+            try {
+              startActivity(
+                  new Intent(
+                      Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                      Uri.fromParts("package", getContext().getPackageName(), null)));
+            } catch (Exception e) {
+              Toast.makeText(getContext(), R.string.sk_call_overlay_failed, Toast.LENGTH_LONG)
+                  .show();
+            }
+            return true;
+          });
+    }
+  }
+
+  private void refreshCallOverlay() {
+    Preference overlay = findPreference("sk_call_overlay");
+    if (overlay == null) return;
+    boolean granted =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(getContext());
+    overlay.setSummary(granted ? R.string.sk_call_overlay_on : R.string.sk_call_overlay_off);
   }
 
   // shiroikuma fork (Step 11): the delivery-tick section - one shared size, then a colour + glyph

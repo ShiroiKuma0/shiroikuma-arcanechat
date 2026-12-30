@@ -218,12 +218,23 @@ role("TICK_RECEIVED_ALL", "TICKS", "=ACCENT", "Received by all", "全員が受�
 role("TICK_FAILED", "TICKS", "#FF0000", "Failed", "失敗", storage="pref_ticks_color_failed")
 
 # ---- Call screen
+role("CALL_BACKGROUND", "CALLS", "=BACKGROUND", "Background of the screen", "画面の背景")
+role("CALL_TEXT", "CALLS", "=TEXT", "Name", "名前")
+role("CALL_ADDRESS", "CALLS", "=CALL_TEXT", "Address", "アドレス")
+role("CALL_ORIGIN", "CALLS", "=CALL_TEXT", "Name of this app", "このアプリの名前")
+role("CALL_ACCOUNT", "CALLS", "=CALL_TEXT", "Profile the call is on", "通話に使うプロフィール")
+role("CALL_STATUS", "CALLS", "=CALL_TEXT", "Status and running time", "状態と通話時間")
 role("CALL_RING", "CALLS", "=ACCENT", "Control ring", "操作ボタンの輪")
 role("CALL_GLYPH", "CALLS", "=CALL_RING", "Control glyph", "操作ボタンの記号")
 role("CALL_GROUND", "CALLS", "=BACKGROUND", "Control ground", "操作ボタンの地")
-role("CALL_TEXT", "CALLS", "=TEXT", "Name and status", "名前と状態")
+role("CALL_ON_GROUND", "CALLS", "=ACCENT", "Control that is on: ground", "オンの操作ボタン：地")
+role("CALL_ON_GLYPH", "CALLS", "=BACKGROUND", "Control that is on: glyph", "オンの操作ボタン：記号")
+role("CALL_LABEL", "CALLS", "=TEXT", "Button labels", "ボタンの文字")
+role("CALL_BLOCK", "CALLS", "=ICON_BLOCK", "Block: ring and glyph", "拒否設定：輪と記号")
 role("CALL_ANSWER", "CALLS", "#00A550", "Answer", "応答", names=["calls_green"])
-role("CALL_DECLINE", "CALLS", "#FF0000", "Decline and hang up", "拒否と終了", names=["calls_red"])
+role("CALL_DECLINE", "CALLS", "#D50000", "Decline and End", "拒否と終了", names=["calls_red"])
+role("CALL_HANDSET", "CALLS", "#FFFFFF", "Handset on Answer, Decline and End", "応答・拒否・終了の受話器",
+     names=["calls_button_foreground"])
 
 # ---- Settings pages
 role("HEADING", "PAGE", "=ACCENT", "Section heading", "セクションの見出し")

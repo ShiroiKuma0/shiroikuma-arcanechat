@@ -70,6 +70,8 @@ public final class SkPreferenceRows {
     {"app_settings", SkIcons.Icon.GEAR, SkIcons.Does.VIEW},
     {"font_add", SkIcons.Icon.ADD, SkIcons.Does.CONNECT},
     {"font", SkIcons.Icon.TEXT, SkIcons.Does.VIEW},
+    {"call_size", SkIcons.Icon.SIZE, SkIcons.Does.VIEW},
+    {"call_overlay", SkIcons.Icon.PHONE, SkIcons.Does.CONNECT},
     {"ticks_size", SkIcons.Icon.SIZE, SkIcons.Does.VIEW},
     {"ticks_spin", SkIcons.Icon.RESET, SkIcons.Does.VIEW},
     {"ticks_group", SkIcons.Icon.GROUP, SkIcons.Does.CONTACT},

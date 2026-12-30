@@ -6,8 +6,6 @@ import android.app.PictureInPictureParams;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
@@ -20,10 +18,6 @@ import android.util.Log;
 import android.util.Rational;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -32,10 +26,8 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
 import androidx.core.telecom.CallEndpointCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -43,17 +35,14 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.ViewModelProvider;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import java.util.ArrayList;
 import java.util.List;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.EglUtils;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.permissions.LocalNetworkPermission;
-import org.thoughtcrime.securesms.util.DynamicTheme;
+import org.thoughtcrime.securesms.shiroikuma.SkCallScreen;
 import org.thoughtcrime.securesms.util.Prefs;
-import org.thoughtcrime.securesms.util.ThemeUtil;
 import org.webrtc.RendererCommon;
 import org.webrtc.SurfaceViewRenderer;
 import org.webrtc.VideoTrack;
@@ -81,28 +70,16 @@ public class CallActivity extends AppCompatActivity {
   private SurfaceViewRenderer localVideoView;
   private SurfaceViewRenderer remoteVideoView;
 
-  // Status and info
-  private TextView statusText;
-  private TextView displayNameText;
-  private View incomingCallPrompt;
-
-  private View callerIconContainer;
-  private ImageView callerIconView;
-  private ImageView remoteAvatarView;
-
-  private MaterialButtonToggleGroup answerModeSelector;
-
-  // Layouts and elements
-  private ConstraintLayout topBar;
-  private LinearLayout bottomLayoutContainer;
+  // shiroikuma fork: everything visible of the screen - who, what, and the round buttons
+  private SkCallScreen screen;
   private CardView localVideoContainer;
-  private ImageButton endCallButton;
-  private MaterialButton answerButton;
-  private MaterialButton declineButton;
-  private ImageButton muteButton;
-  private ImageButton videoButton;
-  private ImageButton speakerButton;
-  private ImageButton switchCameraButton;
+
+  /** shiroikuma fork: whether the call screen is up; see CallCoordinator.skRaiseScreen. */
+  private static volatile boolean skShown;
+
+  static boolean skIsShown() {
+    return skShown;
+  }
 
   private final MediatorLiveData<Boolean> videoConfigChanged = new MediatorLiveData<>();
 
@@ -151,22 +128,7 @@ public class CallActivity extends AppCompatActivity {
     // PiP listener
     addOnPictureInPictureModeChangedListener(
         pipModeInfo -> {
-          boolean isInPipMode = pipModeInfo.isInPictureInPictureMode();
-
-          if (isInPipMode) {
-            topBar.setVisibility(View.GONE);
-            bottomLayoutContainer.setVisibility(View.GONE);
-            incomingCallPrompt.setVisibility(View.GONE);
-          } else {
-            topBar.setVisibility(View.VISIBLE);
-            bottomLayoutContainer.setVisibility(View.VISIBLE);
-            if (viewModel != null) {
-              CallViewModel.CallState state = viewModel.getCallState().getValue();
-              if (state != null) {
-                updateUIForState(state);
-              }
-            }
-          }
+          screen.setPip(pipModeInfo.isInPictureInPictureMode());
 
           layoutVideos();
           updateProximityWakeLock();
@@ -260,9 +222,7 @@ public class CallActivity extends AppCompatActivity {
     ViewCompat.setOnApplyWindowInsetsListener(
         rootView,
         (v, windowInsets) -> {
-          Insets systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-
-          v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+          screen.setInsets(windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()));
 
           return windowInsets;
         });
@@ -318,125 +278,13 @@ public class CallActivity extends AppCompatActivity {
   }
 
   private void initializeViews() {
-    topBar = findViewById(R.id.top_bar);
-    bottomLayoutContainer = findViewById(R.id.call_controls_layout);
     localVideoContainer = findViewById(R.id.local_video_container);
-
     localVideoView = findViewById(R.id.local_video_view);
     remoteVideoView = findViewById(R.id.remote_video_view);
-
-    statusText = findViewById(R.id.status_text);
-    displayNameText = findViewById(R.id.display_name_text);
-    incomingCallPrompt = findViewById(R.id.incoming_call_prompt);
-
-    callerIconContainer = findViewById(R.id.caller_icon_container);
-    callerIconView = findViewById(R.id.caller_icon);
-    remoteAvatarView = findViewById(R.id.remote_avatar_view);
-
-    answerModeSelector = findViewById(R.id.answer_mode_selector);
-    styleAnswerModeSelector();
-
-    endCallButton = findViewById(R.id.end_call_button);
-    answerButton = findViewById(R.id.answer_button);
-    declineButton = findViewById(R.id.decline_button);
-    muteButton = findViewById(R.id.mute_button);
-    videoButton = findViewById(R.id.video_button);
-    speakerButton = findViewById(R.id.speaker_button);
-    switchCameraButton = findViewById(R.id.switch_camera_button);
-
-    styleCallActions();
+    screen = new SkCallScreen(this);
 
     initializeVideoRenderers();
     setupButtonListeners();
-    setupAccessibility();
-  }
-
-  /**
-   * shiroikuma fork: Answer, Decline and Hang up are never filled - each is an outline in the
-   * colour that carries its meaning (the answer green, the decline red), the ground showing
-   * through, with a 3 dp frame as the main actions of this screen. The colours are roles.
-   */
-  private void styleCallActions() {
-    float d = getResources().getDisplayMetrics().density;
-    // The four round controls: ground, ring and ripple, drawn in code from roles.
-    for (View control : new View[] {muteButton, videoButton, speakerButton, switchCameraButton}) {
-      if (control != null) {
-        control.setBackground(org.thoughtcrime.securesms.shiroikuma.SkShapes.callControl(this));
-      }
-    }
-    int ground =
-        org.thoughtcrime.securesms.shiroikuma.SkRoles.get(
-            this, org.thoughtcrime.securesms.shiroikuma.SkRole.CALL_GROUND);
-    int answer =
-        org.thoughtcrime.securesms.shiroikuma.SkRoles.get(
-            this, org.thoughtcrime.securesms.shiroikuma.SkRole.CALL_ANSWER);
-    int decline =
-        org.thoughtcrime.securesms.shiroikuma.SkRoles.get(
-            this, org.thoughtcrime.securesms.shiroikuma.SkRole.CALL_DECLINE);
-    MaterialButton[] buttons = {answerButton, declineButton};
-    int[] colors = {answer, decline};
-    for (int i = 0; i < buttons.length; i++) {
-      MaterialButton b = buttons[i];
-      if (b == null) continue;
-      ColorStateList ink = ColorStateList.valueOf(colors[i]);
-      b.setBackgroundTintList(ColorStateList.valueOf(ground));
-      b.setStrokeColor(ink);
-      b.setStrokeWidth(Math.round(3 * d));
-      b.setCornerRadius(Math.round(100 * d));
-      b.setTextColor(ink);
-      b.setIconTint(ink);
-      b.setRippleColor(ColorStateList.valueOf((colors[i] & 0x00FFFFFF) | 0x4D000000));
-      b.setTypeface(android.graphics.Typeface.create(b.getTypeface(), android.graphics.Typeface.BOLD));
-      b.setElevation(0);
-    }
-    if (endCallButton instanceof com.google.android.material.floatingactionbutton.FloatingActionButton) {
-      org.thoughtcrime.securesms.shiroikuma.SkViewInflater.floating(
-          (com.google.android.material.floatingactionbutton.FloatingActionButton) endCallButton,
-          decline,
-          decline,
-          ground);
-    }
-  }
-
-  /**
-   * shiroikuma fork: the incoming-call Audio/Video buttons are stock Material3 outlined buttons,
-   * so on this activity's Material3 theme they draw a purple stroke and label. Repaint them in
-   * the fork's palette - unchecked is a black chip with an accent border and label, checked is a
-   * solid accent chip with a black label - which keeps the selection readable without any
-   * half-transparent yellow (that would read olive on black). Done in code rather than with a
-   * <selector> because a ColorStateList may only reference theme attributes from API 23 up, and
-   * this app is minSdk 21; the 2dp stroke width itself is set in the layout so the enclosing
-   * MaterialButtonToggleGroup sees it while it computes its shared-border margins.
-   */
-  private void styleAnswerModeSelector() {
-    int accent =
-        org.thoughtcrime.securesms.shiroikuma.SkRoles.get(
-            this, org.thoughtcrime.securesms.shiroikuma.SkRole.CALL_RING);
-    int ground =
-        org.thoughtcrime.securesms.shiroikuma.SkRoles.get(
-            this, org.thoughtcrime.securesms.shiroikuma.SkRole.CALL_GROUND);
-    int[][] states = {new int[] {android.R.attr.state_checked}, new int[0]};
-
-    ColorStateList fill = new ColorStateList(states, new int[] {accent, ground});
-    ColorStateList foreground = new ColorStateList(states, new int[] {ground, accent});
-    ColorStateList ripple = ColorStateList.valueOf((accent & 0x00FFFFFF) | 0x66000000);
-
-    for (int id : new int[] {R.id.answer_audio_only_button, R.id.answer_video_button}) {
-      View view = findViewById(id);
-
-      if (!(view instanceof MaterialButton)) {
-        Log.w(TAG, "Answer mode button " + id + " is not a MaterialButton, not restyling");
-        continue;
-      }
-
-      MaterialButton button = (MaterialButton) view;
-
-      button.setBackgroundTintList(fill);
-      button.setStrokeColor(ColorStateList.valueOf(accent));
-      button.setTextColor(foreground);
-      button.setIconTint(foreground);
-      button.setRippleColor(ripple);
-    }
   }
 
   private void initializeVideoRenderers() {
@@ -455,14 +303,14 @@ public class CallActivity extends AppCompatActivity {
   }
 
   private void setupButtonListeners() {
-    answerButton.setOnClickListener(
+    screen.answer.setOnClickListener(
         v -> {
           if (viewModel != null) {
             viewModel.answerCall();
           }
         });
 
-    declineButton.setOnClickListener(
+    screen.decline.setOnClickListener(
         v -> {
           if (viewModel != null) {
             viewModel.endCall();
@@ -470,7 +318,7 @@ public class CallActivity extends AppCompatActivity {
           finish();
         });
 
-    endCallButton.setOnClickListener(
+    screen.end.setOnClickListener(
         v -> {
           if (viewModel != null) {
             viewModel.endCall();
@@ -478,14 +326,14 @@ public class CallActivity extends AppCompatActivity {
           finish();
         });
 
-    muteButton.setOnClickListener(
+    screen.mute.setOnClickListener(
         v -> {
           if (viewModel != null) {
             viewModel.toggleAudio();
           }
         });
 
-    videoButton.setOnClickListener(
+    screen.video.setOnClickListener(
         v -> {
           if (viewModel != null) {
             Boolean currentEnabled = viewModel.getVideoEnabled().getValue();
@@ -506,14 +354,14 @@ public class CallActivity extends AppCompatActivity {
 
     // shiroikuma fork: a tap flips speaker <-> earpiece directly instead of opening the endpoint
     // picker; the picker stays reachable with a long press (bluetooth / wired headset).
-    speakerButton.setOnClickListener(
+    screen.speaker.setOnClickListener(
         v -> {
           if (viewModel != null) {
             toggleSpeakerphone();
           }
         });
 
-    speakerButton.setOnLongClickListener(
+    screen.speaker.setOnLongClickListener(
         v -> {
           if (viewModel != null) {
             showAudioDevicePicker();
@@ -521,11 +369,22 @@ public class CallActivity extends AppCompatActivity {
           return true;
         });
 
-    switchCameraButton.setOnClickListener(
+    screen.more.setOnClickListener(
+        v -> screen.showMore(() -> viewModel.switchCamera(), this::showAudioDevicePicker));
+
+    screen.onSpeaker.setOnClickListener(
         v -> {
-          if (viewModel != null) {
-            viewModel.switchCamera();
-          }
+          CallCoordinator.getInstance(getApplication()).skAnswerOnSpeaker();
+          CallCoordinator.getInstance(getApplication()).ensureServiceStartedFromForeground();
+        });
+
+    // Shown for a video call only: answer it with the camera on, or without.
+    screen.withVideo.setOnClickListener(
+        v -> {
+          boolean withVideo = !screen.withVideo.isOn();
+          screen.withVideo.setOn(withVideo);
+          viewModel.setStartsWithVideo(withVideo);
+          viewModel.switchToEarpiece(!withVideo);
         });
 
     getOnBackPressedDispatcher()
@@ -562,13 +421,6 @@ public class CallActivity extends AppCompatActivity {
             });
   }
 
-  private void setupAccessibility() {
-    muteButton.setContentDescription(getString(R.string.microphone));
-    videoButton.setContentDescription(getString(R.string.camera));
-    switchCameraButton.setContentDescription(getString(R.string.switch_camera));
-    speakerButton.setContentDescription(getString(R.string.audio_output));
-  }
-
   private void initializeViewModel() {
     viewModel = new ViewModelProvider(this).get(CallViewModel.class);
 
@@ -588,80 +440,22 @@ public class CallActivity extends AppCompatActivity {
         .getDisplayName()
         .observe(
             this,
-            name -> {
-              if (name != null) {
-                displayNameText.setText(name);
-              } else {
-                displayNameText.setText(R.string.unknown);
-              }
-            });
+            name -> screen.setName(name));
 
-    viewModel
-        .getDisplayIcon()
-        .observe(
-            this,
-            icon -> {
-              if (callerIconView != null) {
-                if (icon != null) {
-                  callerIconView.setImageIcon(icon);
-                } else {
-                  callerIconView.setImageResource(R.drawable.ic_person);
-                }
-              }
-
-              if (remoteAvatarView != null) {
-                if (icon != null) {
-                  remoteAvatarView.setImageIcon(icon);
-                } else {
-                  remoteAvatarView.setImageResource(R.drawable.ic_person);
-                }
-              }
-            });
+    viewModel.getDisplayIcon().observe(this, icon -> screen.setStandIn(icon));
 
     // Audio/video state
-    viewModel
-        .getAudioEnabled()
-        .observe(
-            this,
-            enabled -> {
-              muteButton.setImageResource(enabled ? R.drawable.ic_mic_on : R.drawable.ic_mic_off);
+    viewModel.getAudioEnabled().observe(this, enabled -> screen.setMicrophone(enabled));
 
-              ViewCompat.setStateDescription(
-                  muteButton, getString(enabled ? R.string.on : R.string.off));
-            });
-
-    viewModel
-        .getVideoEnabled()
-        .observe(
-            this,
-            enabled -> {
-              videoButton.setImageResource(
-                  enabled ? R.drawable.ic_videocam_on : R.drawable.ic_videocam_off);
-
-              ViewCompat.setStateDescription(
-                  videoButton, getString(enabled ? R.string.on : R.string.off));
-            });
-
-    viewModel
-        .getIsFrontCamera()
-        .observe(
-            this,
-            isFront -> {
-              ViewCompat.setStateDescription(
-                  switchCameraButton,
-                  getString(isFront ? R.string.front_camera : R.string.back_camera));
-            });
+    viewModel.getVideoEnabled().observe(this, enabled -> screen.video.setOn(enabled));
 
     viewModel
         .getCurrentAudioEndpoint()
         .observe(
             this,
             endpoint -> {
-              updateSpeakerButton(endpoint);
+              screen.setEndpoint(endpoint);
               updateProximityWakeLock();
-
-              ViewCompat.setStateDescription(
-                  speakerButton, endpoint != null ? endpoint.getName() : null);
             });
 
     viewModel
@@ -732,113 +526,45 @@ public class CallActivity extends AppCompatActivity {
   private void updateUIForState(CallViewModel.CallState state) {
     Log.d(TAG, "Call state: " + state);
 
-    if (isInPictureInPictureMode()
-        && state != CallViewModel.CallState.ENDED
-        && state != CallViewModel.CallState.ERROR) {
-      return;
-    }
+    screen.showState(state);
 
     switch (state) {
-      case INITIALIZING:
-        statusText.setText(R.string.call_initializing);
-        incomingCallPrompt.setVisibility(View.GONE);
-        bottomLayoutContainer.setVisibility(View.GONE);
-        callerIconContainer.setVisibility(View.GONE);
-        answerModeSelector.setVisibility(View.GONE);
-        break;
-
-      case PROMPTING_USER_ACCEPT:
-        statusText.setText(R.string.call_incoming);
-        incomingCallPrompt.setVisibility(View.VISIBLE);
-        bottomLayoutContainer.setVisibility(View.GONE);
-        callerIconContainer.setVisibility(View.VISIBLE);
-        answerModeSelector.setVisibility(View.VISIBLE);
-        initializeAnswerModeSelector();
-        break;
-
-      case RINGING:
-        statusText.setText(R.string.call_ringing);
-        incomingCallPrompt.setVisibility(View.GONE);
-        bottomLayoutContainer.setVisibility(View.VISIBLE);
-        callerIconContainer.setVisibility(View.GONE);
-        answerModeSelector.setVisibility(View.GONE);
-        break;
-
-      case CONNECTING:
-        statusText.setText(R.string.connectivity_connecting);
-        incomingCallPrompt.setVisibility(View.GONE);
-        bottomLayoutContainer.setVisibility(View.VISIBLE);
-        callerIconContainer.setVisibility(View.GONE);
-        answerModeSelector.setVisibility(View.GONE);
-        break;
-
-      case CONNECTED:
-        statusText.setText(R.string.connectivity_connected);
-        incomingCallPrompt.setVisibility(View.GONE);
-        bottomLayoutContainer.setVisibility(View.VISIBLE);
-        callerIconContainer.setVisibility(View.GONE);
-        answerModeSelector.setVisibility(View.GONE);
-        break;
-
-      case RECONNECTING:
-        statusText.setText(R.string.call_reconnecting);
-        break;
-
       case ANSWERED_ELSEWHERE:
-        statusText.setText(R.string.call_answered_elsewhere);
-        incomingCallPrompt.setVisibility(View.GONE);
-        bottomLayoutContainer.setVisibility(View.GONE);
-        callerIconContainer.setVisibility(View.GONE);
-        answerModeSelector.setVisibility(View.GONE);
-
-        new Handler(Looper.getMainLooper())
-            .postDelayed(
-                () -> {
-                  if (!isFinishing() && !doNotAutoFinish) {
-                    finish();
-                  }
-                },
-                1500);
+        finishSoon(1500);
         break;
-
       case ENDED:
-        statusText.setText(R.string.call_ended);
         if (!doNotAutoFinish) {
           finish();
         }
         break;
-
       case ERROR:
-        statusText.setText(R.string.call_failed);
-        incomingCallPrompt.setVisibility(View.GONE);
-        bottomLayoutContainer.setVisibility(View.GONE);
-        callerIconContainer.setVisibility(View.GONE);
-        answerModeSelector.setVisibility(View.GONE);
-
-        new Handler(Looper.getMainLooper())
-            .postDelayed(
-                () -> {
-                  if (!isFinishing() && !doNotAutoFinish) {
-                    finish();
-                  }
-                },
-                2500);
+        finishSoon(2500);
+        break;
+      default:
         break;
     }
 
     updateProximityWakeLock();
   }
 
-  private void updateSpeakerButton(CallEndpointCompat endpoint) {
-    if (endpoint == null) {
-      speakerButton.setImageResource(R.drawable.ic_volume_up);
-      return;
+  private void finishSoon(long delayMs) {
+    new Handler(Looper.getMainLooper())
+        .postDelayed(
+            () -> {
+              if (!isFinishing() && !doNotAutoFinish) {
+                finish();
+              }
+            },
+            delayMs);
+  }
+
+  /** shiroikuma fork: "Open chat" keeps the call in a small window over the conversation. */
+  public void skEnterPip() {
+    try {
+      enterPictureInPictureMode(createPipParams());
+    } catch (IllegalStateException e) {
+      Log.w(TAG, "No picture in picture", e);
     }
-
-    int iconRes = CallUtil.getIconResByCallEndpoint(endpoint);
-
-    speakerButton.setImageResource(iconRes);
-    Log.d(TAG, "Speaker button updated for endpoint: " + endpoint.getName());
   }
 
   /**
@@ -887,7 +613,7 @@ public class CallActivity extends AppCompatActivity {
 
     if (endpoints == null || endpoints.isEmpty()) {
       Log.w(TAG, "No audio endpoints available");
-      Toast.makeText(this, "No audio devices available", Toast.LENGTH_SHORT).show();
+      Toast.makeText(this, R.string.sk_call_no_devices, Toast.LENGTH_SHORT).show();
       return;
     }
 
@@ -933,26 +659,6 @@ public class CallActivity extends AppCompatActivity {
         && endpoint != null
         && endpoint.getType() == CallEndpointCompat.TYPE_EARPIECE
         && !isInPictureInPictureMode();
-  }
-
-  private void initializeAnswerModeSelector() {
-    CallCoordinator coordinator = CallCoordinator.getInstance(getApplication());
-
-    // Set initial selection without triggering listener
-    answerModeSelector.clearOnButtonCheckedListeners();
-    answerModeSelector.check(
-        coordinator.isStartsWithVideo() ? R.id.answer_video_button : R.id.answer_audio_only_button);
-
-    // Set listener
-    answerModeSelector.addOnButtonCheckedListener(
-        (group, checkedId, isChecked) -> {
-          if (isChecked && viewModel != null) {
-            boolean startsWithVideo = (checkedId == R.id.answer_video_button);
-            viewModel.setStartsWithVideo(startsWithVideo);
-            viewModel.switchToEarpiece(!startsWithVideo);
-            Log.d(TAG, "Answer mode changed to: " + (startsWithVideo ? "Video" : "Audio"));
-          }
-        });
   }
 
   private void layoutVideos() {
@@ -1002,13 +708,6 @@ public class CallActivity extends AppCompatActivity {
     }
 
     localVideoContainer.setVisibility(showCorner ? View.VISIBLE : View.GONE);
-
-    boolean showAvatar =
-        !showFullScreen
-            && state != CallViewModel.CallState.PROMPTING_USER_ACCEPT
-            && state != CallViewModel.CallState.INITIALIZING;
-
-    remoteAvatarView.setVisibility(showAvatar ? View.VISIBLE : View.GONE);
   }
 
   private void detachAllTracks() {
@@ -1270,6 +969,18 @@ public class CallActivity extends AppCompatActivity {
   }
 
   // Cleanup
+
+  @Override
+  protected void onStart() {
+    super.onStart();
+    skShown = true;
+  }
+
+  @Override
+  protected void onStop() {
+    super.onStop();
+    skShown = false;
+  }
 
   @Override
   protected void onPause() {

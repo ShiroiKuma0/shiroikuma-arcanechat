@@ -23,6 +23,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.telecom.DisconnectCause;
 import android.text.TextUtils;
 import android.util.Log;
@@ -77,6 +79,12 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
   private static final String CHANNEL_ID_ONGOING = "voip_ongoing_calls";
   private static final String CHANNEL_ID_MISSED = "voip_missed_calls";
   private static final int NOTIFICATION_ID_CALL = 1001;
+
+  // shiroikuma fork: a call whose screen we raise ourselves rings on a channel that shows no
+  // banner over that screen; a silenced one goes on on a channel without sound.
+  private static final String CHANNEL_ID_SK_QUIET = "sk_incoming_calls_quiet";
+  private static final String CHANNEL_ID_SK_SILENT = "sk_incoming_calls_silent";
+  private static final long SK_RAISE_TIMEOUT_MS = 1500;
 
   private static final int PI_ANSWER = 0;
   private static final int PI_DECLINE = 1;
@@ -191,6 +199,21 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
         new NotificationChannel(
             CHANNEL_ID_MISSED, "Missed Calls", NotificationManager.IMPORTANCE_HIGH);
     missedChannel.setDescription("Notifications for missed DeltaChat calls");
+
+    NotificationChannel quietChannel =
+        new NotificationChannel(
+            CHANNEL_ID_SK_QUIET,
+            appContext.getString(R.string.sk_call_channel_quiet),
+            NotificationManager.IMPORTANCE_DEFAULT);
+    quietChannel.setSound(ringtoneUri, ringtoneAttributes);
+    quietChannel.setVibrationPattern(new long[] {0, 1000, 1000});
+    NotificationChannel silentChannel =
+        new NotificationChannel(
+            CHANNEL_ID_SK_SILENT,
+            appContext.getString(R.string.sk_call_channel_silent),
+            NotificationManager.IMPORTANCE_LOW);
+    notificationManager.createNotificationChannel(quietChannel);
+    notificationManager.createNotificationChannel(silentChannel);
 
     notificationManager.createNotificationChannel(incomingChannel);
     notificationManager.createNotificationChannel(ongoingChannel);
@@ -428,6 +451,12 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
 
   public void updateConnectionState(PeerConnection.PeerConnectionState state) {
     Log.d(TAG, "updateConnectionState: " + state);
+    CallSession skSession = activeSession;
+    if (state == PeerConnection.PeerConnectionState.CONNECTED
+        && skSession != null
+        && skSession.skConnectedAt == 0) {
+      skSession.skConnectedAt = SystemClock.elapsedRealtime();
+    }
     connectionState.postValue(state);
 
     // Handle connection failures
@@ -803,7 +832,9 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
                     }
 
                     final CallEndpointCompat finalPreferred =
-                        findPreferredEndpoint(value, session.startsWithVideo);
+                        session.skOnSpeaker
+                            ? skSpeaker(value)
+                            : findPreferredEndpoint(value, session.startsWithVideo);
                     if (finalPreferred != null) {
                       Log.d(TAG, "Auto-selecting endpoint: " + finalPreferred.getName());
                       requestAudioEndpointChange(finalPreferred);
@@ -1001,7 +1032,12 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
     addCallToTelecom(session, callAttributes);
 
     // Show CallStyle notification
-    showIncomingCallNotification(callerName, callerIcon);
+    session.skRinging = true;
+    if (skCanRaiseScreen()) {
+      skRaiseScreen(session, callerName, callerIcon);
+    } else {
+      showIncomingCallNotification(callerName, callerIcon);
+    }
 
     prefetchIceServers(session);
   }
@@ -1406,6 +1442,7 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
 
     CallSession session = new CallSession(accId, callId, true);
     session.startsWithVideo = startsWithVideo;
+    session.skOfferedVideo = startsWithVideo;
     session.offerSdp = offerSdp;
     sessions.add(session);
     activeSession = session;
@@ -1552,6 +1589,12 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
   }
 
   private void showIncomingCallNotification(@NonNull String callerName, Icon callerIcon) {
+    skShowIncomingCallNotification(callerName, callerIcon, CHANNEL_ID_INCOMING);
+  }
+
+  /** shiroikuma fork: the same notification on the channel the moment asks for. */
+  private void skShowIncomingCallNotification(
+      String callerName, Icon callerIcon, String channel) {
     // Check notification permission
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       if (!hasNotificationPermission()) {
@@ -1608,7 +1651,7 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
           new Person.Builder().setName(callerName).setIcon(callerIcon).setImportant(true).build();
 
       builder =
-          new Notification.Builder(this.appContext, CHANNEL_ID_INCOMING)
+          new Notification.Builder(this.appContext, channel)
               .setSmallIcon(R.drawable.icon_notification)
               .setContentTitle("Incoming call")
               .setContentText("Incoming call from " + callerName)
@@ -1623,7 +1666,7 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
     } else {
       // Android 8-12: Notification with actions
       builder =
-          new Notification.Builder(this.appContext, CHANNEL_ID_INCOMING)
+          new Notification.Builder(this.appContext, channel)
               .setSmallIcon(R.drawable.icon_notification)
               .setContentTitle("Incoming call")
               .setContentText("Incoming call from " + callerName)
@@ -1646,7 +1689,7 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
     }
 
     Notification notification = builder.build();
-    notification.flags |= Notification.FLAG_INSISTENT;
+    if (!CHANNEL_ID_SK_SILENT.equals(channel)) notification.flags |= Notification.FLAG_INSISTENT;
     notificationManager.notify(NOTIFICATION_ID_CALL, notification);
   }
 
@@ -1783,6 +1826,113 @@ public class CallCoordinator implements DcEventCenter.DcEventDelegate {
 
   public synchronized void setStartsWithVideo(boolean startsWithVideo) {
     if (activeSession != null) activeSession.startsWithVideo = startsWithVideo;
+  }
+
+  // shiroikuma fork: the call screen
+
+  /**
+   * Whether this app may bring the call screen up by itself: it is in front already, or it holds
+   * "Display over other apps", without which Android stops an activity started from behind.
+   */
+  private boolean skCanRaiseScreen() {
+    return org.thoughtcrime.securesms.shiroikuma.SkScreenState.inFront()
+        || Settings.canDrawOverlays(appContext);
+  }
+
+  /**
+   * The screen comes up by itself, so the call rings without a banner over it. Has the screen not
+   * come up after a moment, the loud notification takes over, with its banner and full-screen
+   * intent.
+   */
+  private void skRaiseScreen(CallSession session, String callerName, Icon callerIcon) {
+    skShowIncomingCallNotification(callerName, callerIcon, CHANNEL_ID_SK_QUIET);
+    try {
+      launchCallActivity();
+    } catch (Exception e) {
+      Log.w(TAG, "The call screen could not be started", e);
+    }
+    mainHandler.postDelayed(
+        () -> {
+          synchronized (CallCoordinator.this) {
+            if (session != activeSession
+                || session.answerInProgress
+                || session.skSilenced
+                || CallActivity.skIsShown()) {
+              return;
+            }
+            // Cancelled first: only a new notification launches its full-screen intent.
+            notificationManager.cancel(NOTIFICATION_ID_CALL);
+            showIncomingCallNotification(callerName, callerIcon);
+          }
+        },
+        SK_RAISE_TIMEOUT_MS);
+  }
+
+  /** Stop the ringing here; the call goes on ringing for the caller. */
+  public synchronized void skSilence() {
+    CallSession session = activeSession;
+    if (session == null
+        || !session.isIncoming
+        || session.answerInProgress
+        || session.skSilenced
+        || !session.skRinging) {
+      return;
+    }
+    session.skSilenced = true;
+    skShowIncomingCallNotification(
+        getSafeName(displayName.getValue()), displayIcon.getValue(), CHANNEL_ID_SK_SILENT);
+  }
+
+  public synchronized boolean skIsSilenced() {
+    return activeSession != null && activeSession.skSilenced;
+  }
+
+  public synchronized boolean skIsRinging() {
+    return activeSession != null && activeSession.skRinging && !activeSession.skSilenced;
+  }
+
+  public synchronized boolean skOfferedVideo() {
+    return activeSession != null && activeSession.skOfferedVideo;
+  }
+
+  /** When the call was first connected ({@link SystemClock#elapsedRealtime()}); 0 before. */
+  public synchronized long skConnectedAt() {
+    return activeSession == null ? 0 : activeSession.skConnectedAt;
+  }
+
+  /** The profile and the chat of the call at hand, or null. */
+  @Nullable
+  public synchronized int[] skTarget() {
+    if (activeSession == null || activeSession.chatId == null) return null;
+    return new int[] {activeSession.accId, activeSession.chatId};
+  }
+
+  /** Answer with the loudspeaker on. */
+  public synchronized void skAnswerOnSpeaker() {
+    CallSession session = activeSession;
+    if (session == null || !session.isIncoming || session.answerInProgress) return;
+    session.skOnSpeaker = true;
+    skRequestSpeaker(session);
+    answerCall(false);
+    // Telecom may move the sound once more when the call becomes active.
+    mainHandler.postDelayed(() -> skRequestSpeaker(session), 1500);
+  }
+
+  private synchronized void skRequestSpeaker(CallSession session) {
+    if (session != activeSession) return;
+    CallEndpointCompat current = currentAudioEndpoint.getValue();
+    if (current != null && current.getType() == CallEndpointCompat.TYPE_SPEAKER) return;
+    requestAudioEndpointChange(skSpeaker(availableAudioEndpoints.getValue()));
+  }
+
+  @Nullable
+  private static CallEndpointCompat skSpeaker(@Nullable List<CallEndpointCompat> endpoints) {
+    if (endpoints != null) {
+      for (CallEndpointCompat e : endpoints) {
+        if (e.getType() == CallEndpointCompat.TYPE_SPEAKER) return e;
+      }
+    }
+    return null;
   }
 
   // Permission helpers

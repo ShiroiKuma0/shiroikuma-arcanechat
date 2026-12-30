@@ -114,16 +114,31 @@ public final class SkShapes {
     return ring(SkRoles.get(c, SkRole.BACKGROUND), SkRoles.get(c, SkRole.DOC_ICON), px(c, 1.5f));
   }
 
-  /** A control of the call screen: ground, ring, and a ripple in the ring's colour. */
+  /**
+   * A control of the call screen: outlined in {@code ringRole}, and filled in the accent while it is
+   * on (selected) - only the call screens fill a button (白い熊, 2026-12-30).
+   */
   @NonNull
-  public static Drawable callControl(@NonNull Context c) {
-    int ring = SkRoles.get(c, SkRole.CALL_RING);
+  public static Drawable callControl(@NonNull Context c, @NonNull SkRole ringRole) {
+    int ring = SkRoles.get(c, ringRole);
+    int on = SkRoles.get(c, SkRole.CALL_ON_GROUND);
+    StateListDrawable states = new StateListDrawable();
+    states.addState(new int[] {android.R.attr.state_selected}, ring(on, on, 0));
+    states.addState(new int[0], ring(SkRoles.get(c, SkRole.CALL_GROUND), ring, px(c, 1.5f)));
+    return rippled(states, ring);
+  }
+
+  /** Answer, Decline and End: a filled round button. */
+  @NonNull
+  public static Drawable callDecision(@NonNull Context c, @NonNull SkRole role) {
+    int color = SkRoles.get(c, role);
+    return rippled(ring(color, color, 0), SkRoles.get(c, SkRole.CALL_HANDSET));
+  }
+
+  private static Drawable rippled(Drawable shape, @ColorInt int color) {
     GradientDrawable mask = new GradientDrawable();
     mask.setShape(GradientDrawable.OVAL);
     mask.setColor(Color.WHITE);
-    return new RippleDrawable(
-        ColorStateList.valueOf(SkRoles.alpha(ring, 0.3f)),
-        ring(SkRoles.get(c, SkRole.CALL_GROUND), ring, px(c, 2)),
-        mask);
+    return new RippleDrawable(ColorStateList.valueOf(SkRoles.alpha(color, 0.3f)), shape, mask);
   }
 }

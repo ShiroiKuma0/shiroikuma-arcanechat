@@ -51,8 +51,8 @@ public final class SkScreenState {
 
   private static final long TIMEOUT_MS = 1500;
 
-  /** The activity in front; read and written on the main thread only. */
-  @Nullable private static WeakReference<Activity> resumed;
+  /** The activity in front; written on the main thread only. */
+  @Nullable private static volatile WeakReference<Activity> resumed;
 
   /** Whether one of the app's own screens is in front right now. */
   public static boolean inFront() {

@@ -207,6 +207,49 @@
     <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
         android:key="sk_sec_calls"
         android:title="@string/sk_section_calls">
+        <org.thoughtcrime.securesms.shiroikuma.SkActionPreference
+            android:key="sk_call_overlay"
+            android:title="@string/sk_call_overlay"
+            app:skOpens="true"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <org.thoughtcrime.securesms.shiroikuma.SkSubheaderPreference android:title="@string/sk_call_sizes" />
+        <Preference
+            android:key="pref_call_size_decision"
+            android:title="@string/sk_call_size_decision"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="pref_call_size_control"
+            android:title="@string/sk_call_size_control"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="pref_call_size_small"
+            android:title="@string/sk_call_size_small"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <org.thoughtcrime.securesms.shiroikuma.SkSubheaderPreference android:title="@string/pref_fonts_category" />
+        <Preference
+            android:key="pref_font_call_name"
+            android:title="@string/sk_font_call_name"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="pref_font_call_address"
+            android:title="@string/sk_font_call_address"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="pref_font_call_status"
+            android:title="@string/sk_font_call_status"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="pref_font_call_label"
+            android:title="@string/sk_font_call_label"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
     </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
 
     <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory

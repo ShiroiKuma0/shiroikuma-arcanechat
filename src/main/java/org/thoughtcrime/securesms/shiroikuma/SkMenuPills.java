@@ -60,6 +60,9 @@ public final class SkMenuPills {
 
   /** First match wins - the deleting words first, so "clear_chat" is never taken for less. */
   private static final Kind[] KINDS = {
+    k("sk_menu_call_camera", SkIcons.Icon.CAMERA, VIEW, false),
+    k("sk_menu_call_output", SkIcons.Icon.DEVICE, CONNECT, true),
+    k("sk_menu_call_chat", SkIcons.Icon.BUBBLE, MESSAGE, true),
     k("delete", SkIcons.Icon.DELETE, DELETE, false),
     k("clear_chat", SkIcons.Icon.DELETE, DELETE, false),
     k("remove", SkIcons.Icon.DELETE, DELETE, false),

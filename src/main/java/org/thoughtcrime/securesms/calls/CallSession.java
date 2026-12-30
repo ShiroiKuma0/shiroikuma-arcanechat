@@ -19,6 +19,13 @@ final class CallSession {
   CallControlScope callControlScope;
   Runnable endpointTask;
 
+  // shiroikuma fork: what the call screen needs to know
+  boolean skOfferedVideo;
+  boolean skRinging; // a notification of ours is ringing for it
+  boolean skSilenced;
+  boolean skOnSpeaker; // answered with "On speaker"
+  volatile long skConnectedAt; // elapsedRealtime of the first connection; 0 before
+
   CallSession(int accId, Integer callId, boolean isIncoming) {
     this.accId = accId;
     this.callId = callId;

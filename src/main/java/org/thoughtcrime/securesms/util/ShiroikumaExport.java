@@ -222,6 +222,7 @@ public final class ShiroikumaExport {
     return k.startsWith("pref_color_")
         || k.startsWith("pref_font_")
         || k.startsWith("pref_ticks_") // Step 11: delivery-tick size, colours, glyphs, switches
+        || k.startsWith("pref_call_size_") // the round buttons of the call screen
         || k.startsWith("sk_role_") // the colour roles of the black-yellow theme
         || k.startsWith("sk_ui_") // section order and fold state of the UI page
         || k.equals(Prefs.ACCENT_PREF) // an accent preset in an export of an older build

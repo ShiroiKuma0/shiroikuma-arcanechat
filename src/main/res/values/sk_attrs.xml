@@ -6,4 +6,21 @@
         <attr name="skOpens" format="boolean" />
         <attr name="skDestructive" format="boolean" />
     </declare-styleable>
+
+    <!-- shiroikuma fork: a round button of the call screen. -->
+    <declare-styleable name="SkCallButton">
+        <attr name="skCallKind" format="enum">
+            <enum name="control" value="0" />
+            <enum name="small" value="1" />
+            <enum name="block" value="2" />
+            <enum name="answer" value="3" />
+            <enum name="end" value="4" />
+        </attr>
+        <attr name="skCallIcon" format="reference" />
+        <attr name="skCallLabel" format="string" />
+    </declare-styleable>
+
+    <item name="sk_menu_call_camera" type="id" />
+    <item name="sk_menu_call_output" type="id" />
+    <item name="sk_menu_call_chat" type="id" />
 </resources>

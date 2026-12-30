@@ -319,6 +319,33 @@ public class Prefs {
   public static final String FONT_LIST_PREVIEW = "list_preview";
   public static final String FONT_LIST_DATE = "list_date"; // shiroikuma fork (Step 10)
   public static final String FONT_SETTINGS = "settings";
+  public static final String FONT_CALL_NAME = "call_name";
+  public static final String FONT_CALL_ADDRESS = "call_address";
+  public static final String FONT_CALL_STATUS = "call_status";
+  public static final String FONT_CALL_LABEL = "call_label";
+
+  // shiroikuma fork: the round buttons of the call screen, in dp.
+  public static final String CALL_SIZE_DECISION = "pref_call_size_decision";
+  public static final String CALL_SIZE_CONTROL = "pref_call_size_control";
+  public static final String CALL_SIZE_SMALL = "pref_call_size_small";
+  public static final int CALL_SIZE_MIN = 48;
+
+  public static int getCallSizeDefault(String key) {
+    return CALL_SIZE_DECISION.equals(key) ? 78 : CALL_SIZE_CONTROL.equals(key) ? 64 : 56;
+  }
+
+  public static int getCallSizeMax(String key) {
+    return CALL_SIZE_DECISION.equals(key) ? 100 : CALL_SIZE_CONTROL.equals(key) ? 84 : 76;
+  }
+
+  public static int getCallSize(Context context, String key) {
+    int size = getIntegerPreference(context, key, getCallSizeDefault(key));
+    return Math.max(CALL_SIZE_MIN, Math.min(getCallSizeMax(key), size));
+  }
+
+  public static void setCallSize(Context context, String key, int sizeDp) {
+    setIntegerPreference(context, key, sizeDp);
+  }
 
   /** Newline-separated absolute paths of user-picked custom font files. */
   public static String[] getFontFiles(Context context) {
@@ -373,9 +400,12 @@ public class Prefs {
     for (String cat :
         new String[] {
           FONT_CHAT_TEXT, FONT_CONV_TITLE, FONT_LIST_TITLE, FONT_LIST_PREVIEW, FONT_LIST_DATE,
-          FONT_SETTINGS
+          FONT_SETTINGS, FONT_CALL_NAME, FONT_CALL_ADDRESS, FONT_CALL_STATUS, FONT_CALL_LABEL
         }) {
       setFont(context, cat, "", 0, 0);
+    }
+    for (String key : new String[] {CALL_SIZE_DECISION, CALL_SIZE_CONTROL, CALL_SIZE_SMALL}) {
+      setCallSize(context, key, getCallSizeDefault(key));
     }
   }
 

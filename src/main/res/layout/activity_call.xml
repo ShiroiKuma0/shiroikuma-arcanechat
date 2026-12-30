@@ -1,94 +1,344 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<!-- shiroikuma fork: the call screen as a poster (白い熊, 2026-12-30) - the same look as in 白い熊
+     臨電話. SkCallScreenLayout says where each part stands, on the folded and the unfolded screen;
+     SkCallScreen fills and colours them. No colour is written here. -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/call_root_view"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/sk_role_background"
-    android:fitsSystemWindows="false">
+    android:layout_height="match_parent">
 
-    <!-- Remote Video (Full Screen, Black background) -->
-    <org.webrtc.SurfaceViewRenderer
-        android:id="@+id/remote_video_view"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:importantForAccessibility="no"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/remote_avatar_view"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="centerCrop"
-        android:importantForAccessibility="no"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
-        app:layout_constraintWidth_percent="0.4"
-        app:layout_constraintDimensionRatio="1:1"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:visibility="visible"
-        tools:src="@drawable/ic_person" />
-
-    <!-- Top Bar -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/top_bar"
+    <org.thoughtcrime.securesms.shiroikuma.SkCallScreenLayout
+        android:id="@+id/sk_call_screen"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:background="@color/sk_role_background"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_height="match_parent">
+
+        <org.webrtc.SurfaceViewRenderer
+            android:id="@+id/remote_video_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:id="@+id/sk_picture_fallback"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <org.thoughtcrime.securesms.shiroikuma.SkPosterView
+            android:id="@+id/sk_poster"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleType="fitCenter"
+            android:visibility="invisible"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/sk_call_text"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginStart="8dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
+            android:gravity="center_horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
 
-            <TextView
-                android:id="@+id/display_name_text"
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/sk_role_call_text"
-                android:textSize="18sp"
+                android:textSize="36sp"
                 android:textStyle="bold"
-                tools:text="John Doe" />
-
-            <TextView
-                android:id="@+id/status_text"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:gravity="center" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_address"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/sk_role_call_text"
-                android:textSize="14sp"
-                tools:text="Connecting..." />
-
+                android:textSize="22sp"
+                android:maxLines="1"
+                android:ellipsize="middle"
+                android:gravity="center" />
+            <!-- Which app the call is in: its own launcher icon and its name. -->
+            <LinearLayout
+                android:id="@+id/sk_call_origin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageView
+                    android:id="@+id/sk_call_origin_icon"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no" />
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/sk_call_origin_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/app_name"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_account"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="middle"
+                android:layout_marginTop="6dp"
+                android:gravity="center" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginTop="6dp"
+                android:gravity="center" />
+            <Chronometer
+                android:id="@+id/sk_call_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:layout_marginTop="6dp"
+                android:visibility="gone"
+                android:gravity="center" />
         </LinearLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Over a video on one panel: name and status in one slim line. -->
+        <LinearLayout
+            android:id="@+id/sk_call_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <ImageView
+                android:id="@+id/sk_call_header_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/app_name" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_header_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_header_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:maxLines="1"
+                android:gravity="center" />
+            <Chronometer
+                android:id="@+id/sk_call_header_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                android:gravity="center" />
+        </LinearLayout>
 
-    <!-- Local Video (Top Right) -->
+        <LinearLayout
+            android:id="@+id/sk_call_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/sk_call_incoming"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_silence"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="small"
+                    app:skCallIcon="@drawable/sk_call_silence"
+                    app:skCallLabel="@string/sk_call_silence" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_message"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="small"
+                    app:skCallIcon="@drawable/sk_call_message"
+                    app:skCallLabel="@string/sk_call_message" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_on_speaker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="small"
+                    app:skCallIcon="@drawable/sk_call_speaker"
+                    app:skCallLabel="@string/sk_call_on_speaker" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_with_video"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="small"
+                    app:skCallIcon="@drawable/sk_call_video"
+                    app:skCallLabel="@string/sk_call_video" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_block"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="block"
+                    app:skCallIcon="@drawable/sk_call_block"
+                    app:skCallLabel="@string/sk_call_block" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="20dp">
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_decline"
+                    android:layout_width="112dp"
+                    android:layout_height="wrap_content"
+                    app:skCallKind="end"
+                    app:skCallIcon="@drawable/sk_call_end"
+                    app:skCallLabel="@string/sk_call_decline" />
+                <Space
+                    android:layout_width="64dp"
+                    android:layout_height="1dp" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_answer"
+                    android:layout_width="112dp"
+                    android:layout_height="wrap_content"
+                    app:skCallKind="answer"
+                    app:skCallIcon="@drawable/sk_call_answer"
+                    app:skCallLabel="@string/sk_call_answer" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/sk_call_active"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:visibility="gone">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_mute"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="control"
+                    app:skCallIcon="@drawable/sk_call_mic"
+                    app:skCallLabel="@string/sk_call_mute" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_speaker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="control"
+                    app:skCallIcon="@drawable/sk_call_speaker"
+                    app:skCallLabel="@string/sk_call_speaker" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_video"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="control"
+                    app:skCallIcon="@drawable/sk_call_video"
+                    app:skCallLabel="@string/sk_call_video" />
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_more"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:skCallKind="control"
+                    app:skCallIcon="@drawable/sk_call_more"
+                    app:skCallLabel="@string/sk_call_more" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="20dp">
+                <org.thoughtcrime.securesms.shiroikuma.SkCallButton
+                    android:id="@+id/sk_call_end"
+                    android:layout_width="112dp"
+                    android:layout_height="wrap_content"
+                    app:skCallKind="end"
+                    app:skCallIcon="@drawable/sk_call_end"
+                    app:skCallLabel="@string/sk_call_end" />
+            </LinearLayout>
+        </LinearLayout>
+        </LinearLayout>
+
+        <!-- Picture in picture: which app the small window belongs to. -->
+        <LinearLayout
+            android:id="@+id/sk_call_pip_origin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="3dp"
+            android:visibility="gone">
+            <ImageView
+                android:id="@+id/sk_call_pip_origin_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/sk_call_pip_origin_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/app_name"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+    </org.thoughtcrime.securesms.shiroikuma.SkCallScreenLayout>
+
     <androidx.cardview.widget.CardView
         android:id="@+id/local_video_container"
         android:layout_width="90dp"
         android:layout_height="120dp"
+        android:layout_gravity="top|end"
         android:layout_margin="16dp"
+        android:visibility="gone"
         android:importantForAccessibility="noHideDescendants"
-        app:cardElevation="4dp"
-        app:layout_constraintTop_toBottomOf="@id/top_bar"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:cardElevation="4dp">
 
         <org.webrtc.SurfaceViewRenderer
             android:id="@+id/local_video_view"
@@ -97,258 +347,4 @@
 
     </androidx.cardview.widget.CardView>
 
-    <!-- Caller Icon (during incoming call prompt) -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/caller_icon_container"
-        android:layout_width="140dp"
-        android:layout_height="140dp"
-        android:visibility="gone"
-        android:importantForAccessibility="noHideDescendants"
-        app:cardCornerRadius="70dp"
-        app:cardElevation="8dp"
-        app:cardBackgroundColor="@color/sk_role_call_ground"
-        app:strokeColor="?attr/colorAccent"
-        app:strokeWidth="2dp"
-        app:layout_constraintTop_toBottomOf="@id/top_bar"
-        app:layout_constraintBottom_toTopOf="@id/incoming_call_prompt"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.35"
-        tools:visibility="visible">
-
-        <ImageView
-            android:id="@+id/caller_icon"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:importantForAccessibility="no"
-            tools:src="@drawable/ic_person" />
-
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- Answer Mode Selector -->
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/answer_mode_selector"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:singleSelection="true"
-        app:selectionRequired="true"
-        app:layout_constraintTop_toBottomOf="@id/caller_icon_container"
-        app:layout_constraintBottom_toTopOf="@id/incoming_call_prompt"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="24dp"
-        tools:visibility="visible">
-
-        <!-- shiroikuma fork: 2dp border here (not in code) so MaterialButtonToggleGroup sees the
-             real stroke width at inflate time; the accent colours are set in styleAnswerModeSelector -->
-        <Button
-            android:id="@+id/answer_audio_only_button"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/audio"
-            android:textSize="14sp"
-            android:minWidth="100dp"
-            app:icon="@drawable/ic_call"
-            app:iconGravity="textStart"
-            app:iconSize="20dp"
-            app:strokeWidth="2dp" />
-
-        <Button
-            android:id="@+id/answer_video_button"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/video"
-            android:textSize="14sp"
-            android:minWidth="100dp"
-            app:icon="@drawable/ic_videocam_on"
-            app:iconGravity="textStart"
-            app:iconSize="20dp"
-            app:strokeWidth="2dp" />
-
-    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-    <!-- Incoming Call Buttons -->
-    <LinearLayout
-        android:id="@+id/incoming_call_prompt"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:padding="24dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        tools:visibility="visible">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/decline_button"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:text="@string/end_call"
-            android:textSize="15sp"
-            app:icon="@drawable/ic_call_end"
-            app:iconGravity="textStart"
-            app:cornerRadius="28dp"
-            style="@style/Widget.Material3.Button.TonalButton"
-            app:backgroundTint="@color/calls_red" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/answer_button"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="@string/answer_call"
-            android:textSize="15sp"
-            app:icon="@drawable/ic_call"
-            app:iconGravity="textStart"
-            app:cornerRadius="28dp"
-            style="@style/Widget.Material3.Button"
-            app:backgroundTint="@color/calls_green" />
-
-    </LinearLayout>
-
-    <!-- Call Controls -->
-    <LinearLayout
-        android:id="@+id/call_controls_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:paddingTop="16dp"
-        android:paddingBottom="24dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintWidth_max="600dp">
-
-        <!-- Mute Button -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <!-- shiroikuma fork: black disc + accent border + accent glyph (was a gray FAB) -->
-            <ImageButton
-                android:id="@+id/mute_button"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:padding="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_mic_on"
-                android:tint="@color/sk_role_call_glyph"
-                android:background="@null"
-                android:contentDescription="@string/mute" />
-
-        </LinearLayout>
-
-        <!-- Video Button -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <!-- shiroikuma fork: black disc + accent border + accent glyph (was a gray FAB) -->
-            <ImageButton
-                android:id="@+id/video_button"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:padding="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_videocam_on"
-                android:tint="@color/sk_role_call_glyph"
-                android:background="@null"
-                android:contentDescription="@string/toggle_camera" />
-
-        </LinearLayout>
-
-        <!-- End Call Button -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/end_call_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_call_end"
-                android:contentDescription="@string/end_call2"
-                app:tint="@color/calls_button_foreground"
-                app:backgroundTint="@color/calls_red"
-                app:fabSize="normal"
-                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
-                app:borderWidth="0dp" />
-
-        </LinearLayout>
-
-        <!-- Speaker Button -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <!-- shiroikuma fork: black disc + accent border + accent glyph (was a gray FAB).
-                 Tap toggles speaker <-> earpiece; long-press still opens the device picker. -->
-            <ImageButton
-                android:id="@+id/speaker_button"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:padding="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_volume_up"
-                android:tint="@color/sk_role_call_glyph"
-                android:background="@null"
-                android:contentDescription="@string/audio" />
-
-        </LinearLayout>
-
-        <!-- Switch Camera Button -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <!-- shiroikuma fork: black disc + accent border + accent glyph (was a gray FAB) -->
-            <ImageButton
-                android:id="@+id/switch_camera_button"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:padding="16dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_switch_camera"
-                android:tint="@color/sk_role_call_glyph"
-                android:background="@null"
-                android:contentDescription="@string/switch_camera" />
-
-        </LinearLayout>
-
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>
