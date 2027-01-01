@@ -33,7 +33,10 @@ public final class SkIcons {
         FRAME, STOP, DESKTOP, LINK, CHEVRON,
         // the messenger's own
         PERSON, GROUP, PHONE, BUBBLE, BELL, MUTE, CLOCK, QR, CAMERA, MIC, ATTACH, REPLY, FORWARD, SAVE,
-        VIDEO, MAIL, WARNING, FLASH, TICK2
+        VIDEO, MAIL, WARNING, FLASH, TICK2,
+        // the file dialog's own
+        FILE, DOCUMENT, SOUND, PDF, FONT, DIRECTORY_ADD, SEARCH_OFF, EYE_OFF, STORAGE, BY_NAME, SCALE,
+        KINDS, COLUMNS, ROWS, COMPACT, TILES, CHECK_ALL, CHECK_NONE, BRACKETS, CALENDAR, TAG, MORE
     }
 
     /** What a row does — the role its icon is coloured by. */
@@ -75,6 +78,13 @@ public final class SkIcons {
 
     public static Drawable drawable(Context context, Icon icon, Does does) {
         return drawable(context, icon, color(context, does), 20f);
+    }
+
+    /** An icon that is drawn large: with the usual line it would look like a poster. */
+    public static Drawable large(Context context, Icon icon, int color, float sizeDp, float line) {
+        IconDrawable d = (IconDrawable) drawable(context, icon, color, sizeDp);
+        d.line.setStrokeWidth(line);
+        return d;
     }
 
     public static Drawable drawable(Context context, Icon icon, int color, float sizeDp) {
@@ -656,6 +666,123 @@ public final class SkIcons {
                 case TICK2:
                     poly(2.5f, 12.5f, 6.5f, 16.5f, 14.5f, 8f);
                     poly(10f, 15.5f, 11f, 16.5f, 19f, 8f);
+                    break;
+                case FILE:
+                    closed(5.5f, 3.5f, 14f, 3.5f, 18.5f, 8f, 18.5f, 20.5f, 5.5f, 20.5f);
+                    poly(14f, 3.5f, 14f, 8f, 18.5f, 8f);
+                    break;
+                case DOCUMENT:
+                    closed(5.5f, 3.5f, 14f, 3.5f, 18.5f, 8f, 18.5f, 20.5f, 5.5f, 20.5f);
+                    poly(14f, 3.5f, 14f, 8f, 18.5f, 8f);
+                    l(8.5f, 12f, 15.5f, 12f);
+                    l(8.5f, 14.8f, 15.5f, 14.8f);
+                    l(8.5f, 17.6f, 13f, 17.6f);
+                    break;
+                case SOUND:
+                    poly(9f, 17.5f, 9f, 5.5f, 19f, 3.5f, 19f, 15.5f);
+                    c(6.5f, 17.5f, 2.5f);
+                    c(16.5f, 15.5f, 2.5f);
+                    break;
+                case PDF:
+                    closed(5.5f, 3.5f, 14f, 3.5f, 18.5f, 8f, 18.5f, 20.5f, 5.5f, 20.5f);
+                    poly(14f, 3.5f, 14f, 8f, 18.5f, 8f);
+                    poly(9f, 18f, 9f, 11.5f);
+                    arc(6f, 11.5f, 14.5f, 15.5f, 270f, 180f);
+                    break;
+                case FONT:
+                    closed(5.5f, 3.5f, 14f, 3.5f, 18.5f, 8f, 18.5f, 20.5f, 5.5f, 20.5f);
+                    poly(14f, 3.5f, 14f, 8f, 18.5f, 8f);
+                    poly(8.5f, 17.8f, 12f, 10.5f, 15.5f, 17.8f);
+                    l(9.7f, 15.4f, 14.3f, 15.4f);
+                    break;
+                case DIRECTORY_ADD:
+                    closed(3.5f, 6f, 9.5f, 6f, 11.5f, 8.5f, 20.5f, 8.5f, 20.5f, 19f, 3.5f, 19f);
+                    l(12f, 11f, 12f, 16.5f);
+                    l(9.2f, 13.75f, 14.8f, 13.75f);
+                    break;
+                case SEARCH_OFF:
+                    c(10.5f, 10.5f, 6f);
+                    l(15f, 15f, 20f, 20f);
+                    l(8.4f, 8.4f, 12.6f, 12.6f);
+                    l(12.6f, 8.4f, 8.4f, 12.6f);
+                    break;
+                case EYE_OFF:
+                    arc(2.5f, 6f, 21.5f, 22f, 205f, 130f);
+                    arc(2.5f, 2f, 21.5f, 18f, 25f, 130f);
+                    c(12f, 12f, 2.8f);
+                    l(4.5f, 19.5f, 19.5f, 4.5f);
+                    break;
+                case STORAGE:
+                    closed(9.5f, 3.5f, 18.5f, 3.5f, 18.5f, 20.5f, 5.5f, 20.5f, 5.5f, 7.5f);
+                    l(10.5f, 6.5f, 10.5f, 9.5f);
+                    l(13f, 6.5f, 13f, 9.5f);
+                    l(15.5f, 6.5f, 15.5f, 9.5f);
+                    break;
+                case BY_NAME:
+                    poly(3.5f, 16f, 7f, 7f, 10.5f, 16f);
+                    l(4.8f, 13f, 9.2f, 13f);
+                    poly(13.5f, 7.5f, 20f, 7.5f, 13.5f, 16f, 20f, 16f);
+                    break;
+                case SCALE:
+                    closed(5f, 20f, 7f, 9f, 17f, 9f, 19f, 20f);
+                    c(12f, 6.2f, 2.6f);
+                    break;
+                case KINDS:
+                    closed(12f, 3.5f, 16f, 10f, 8f, 10f);
+                    c(7.5f, 16.8f, 3.4f);
+                    r(13.6f, 13.6f, 20f, 20f, 1f);
+                    break;
+                case COLUMNS:
+                    r(3.5f, 5f, 20.5f, 19f, 1.5f);
+                    l(9.2f, 5f, 9.2f, 19f);
+                    l(14.8f, 5f, 14.8f, 19f);
+                    break;
+                case ROWS:
+                    r(3.5f, 4.5f, 20.5f, 10.5f, 1.5f);
+                    r(3.5f, 13.5f, 20.5f, 19.5f, 1.5f);
+                    break;
+                case COMPACT:
+                    l(4f, 6f, 20f, 6f);
+                    l(4f, 10f, 20f, 10f);
+                    l(4f, 14f, 20f, 14f);
+                    l(4f, 18f, 20f, 18f);
+                    break;
+                case TILES:
+                    for (int i = 0; i < 9; i++) {
+                        float x = 3.8f + 6f * (i % 3), y = 3.8f + 6f * (i / 3);
+                        r(x, y, x + 4.4f, y + 4.4f, 0.8f);
+                    }
+                    break;
+                case CHECK_ALL:
+                    poly(2.5f, 12.5f, 6.5f, 16.5f, 14.5f, 8f);
+                    poly(10f, 15.5f, 11f, 16.5f, 21f, 7f);
+                    break;
+                case CHECK_NONE:
+                    poly(3f, 12.5f, 7f, 16.5f, 15f, 8f);
+                    l(15f, 14f, 20.5f, 19.5f);
+                    l(20.5f, 14f, 15f, 19.5f);
+                    break;
+                case BRACKETS:
+                    poly(8f, 4.5f, 4.5f, 4.5f, 4.5f, 19.5f, 8f, 19.5f);
+                    poly(16f, 4.5f, 19.5f, 4.5f, 19.5f, 19.5f, 16f, 19.5f);
+                    dot(9.3f, 12f, 1.1f);
+                    dot(12f, 12f, 1.1f);
+                    dot(14.7f, 12f, 1.1f);
+                    break;
+                case CALENDAR:
+                    r(4f, 5.5f, 20f, 20f, 2f);
+                    l(4f, 10f, 20f, 10f);
+                    l(8.5f, 3.5f, 8.5f, 7f);
+                    l(15.5f, 3.5f, 15.5f, 7f);
+                    break;
+                case TAG:
+                    closed(3.8f, 3.8f, 12f, 3.8f, 20.5f, 12.3f, 12.3f, 20.5f, 3.8f, 12f);
+                    c(8f, 8f, 1.4f);
+                    break;
+                case MORE:
+                    dot(6f, 12f, 1.6f);
+                    dot(12f, 12f, 1.6f);
+                    dot(18f, 12f, 1.6f);
                     break;
                 case LINK:
                     arc(3.5f, 8f, 12.5f, 16f, 60f, 240f);

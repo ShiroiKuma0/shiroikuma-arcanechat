@@ -29,6 +29,7 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.thoughtcrime.securesms.shiroikuma.SkFiles;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.connect.DcHelper;
@@ -97,6 +98,7 @@ public final class ShiroikumaExport {
 
   static {
     APP_EXCLUDE.add("ndk_arch_warned");
+    APP_EXCLUDE.add("sk_files_used"); // the directories used last on this phone
     APP_EXCLUDE.add("sk_migrated_roles"); // device state of the colour-role migration
   }
 
@@ -219,11 +221,15 @@ public final class ShiroikumaExport {
   // --- category membership ------------------------------------------------------------------
 
   private static boolean isUiKey(String k) {
+    if (APP_EXCLUDE.contains(k)) return false;
     return k.startsWith("pref_color_")
         || k.startsWith("pref_font_")
         || k.startsWith("pref_ticks_") // Step 11: delivery-tick size, colours, glyphs, switches
         || k.startsWith("pref_call_size_") // the round buttons of the call screen
         || k.startsWith("sk_role_") // the colour roles of the black-yellow theme
+        || k.startsWith("sk_files_") // the file dialog: order, look, hidden files
+        || k.startsWith("sk_filter") // the filters: measures, order, pins, what is unfolded
+        || k.equals(org.thoughtcrime.securesms.shiroikuma.SkTagStore.KEY)
         || k.startsWith("sk_ui_") // section order and fold state of the UI page
         || k.equals(Prefs.ACCENT_PREF) // an accent preset in an export of an older build
         || k.equals(Prefs.CHATLIST_STYLE_PREF);
@@ -658,9 +664,26 @@ public final class ShiroikumaExport {
     Uri uri = getDirUri(context);
     if (uri == null) return null;
     try {
+      if (SkFiles.isPath(uri)) { // chosen in the app's own file dialog
+        File path = SkFiles.directory(uri);
+        return path != null && path.isDirectory() && path.canWrite() ? DocumentFile.fromFile(path) : null;
+      }
       DocumentFile dir = DocumentFile.fromTreeUri(context, uri);
       return (dir != null && dir.isDirectory()) ? dir : null;
     } catch (Exception e) {
+      return null;
+    }
+  }
+
+  /** A new export file in {@link #getExportDir}; null where it cannot be made. */
+  @Nullable
+  public static DocumentFile createExportFile(@NonNull DocumentFile dir, @NonNull String name) {
+    if (!SkFiles.isPath(dir.getUri())) return dir.createFile("application/zip", name);
+    // DocumentFile would add the ending to a name that already has it
+    File file = new File(String.valueOf(dir.getUri().getPath()), name);
+    try {
+      return file.createNewFile() ? DocumentFile.fromFile(file) : null;
+    } catch (java.io.IOException e) {
       return null;
     }
   }

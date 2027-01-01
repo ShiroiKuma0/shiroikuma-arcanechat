@@ -253,6 +253,64 @@
     </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
 
     <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
+        android:key="sk_sec_files"
+        android:title="@string/sk_section_files">
+        <org.thoughtcrime.securesms.shiroikuma.SkActionPreference
+            android:key="sk_files_access"
+            android:title="@string/sk_files_access"
+            app:skOpens="true"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <org.thoughtcrime.securesms.shiroikuma.SkActionPreference
+            android:key="sk_tag_list"
+            android:title="@string/sk_tag_list"
+            app:skOpens="true"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <org.thoughtcrime.securesms.shiroikuma.SkActionPreference
+            android:key="sk_tag_list_clear"
+            android:title="@string/sk_tag_list_clear"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+    </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
+
+    <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
+        android:key="sk_sec_filters"
+        android:title="@string/sk_section_filters">
+        <org.thoughtcrime.securesms.shiroikuma.SkSubheaderPreference android:title="@string/sk_measures" />
+        <Preference
+            android:key="sk_filter_m_chip_height"
+            android:title="@string/sk_ui_filter_chip_height"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="sk_filter_m_glow"
+            android:title="@string/sk_ui_filter_glow"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="sk_filter_m_bar_height"
+            android:title="@string/sk_ui_filter_bar_height"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="sk_filter_m_bar_chosen"
+            android:title="@string/sk_ui_filter_bar_chosen"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <Preference
+            android:key="sk_filter_m_badge"
+            android:title="@string/sk_ui_filter_badge"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+    </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
+
+    <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
+        android:key="sk_sec_share"
+        android:title="@string/sk_section_share">
+    </org.thoughtcrime.securesms.shiroikuma.SkSectionCategory>
+
+    <org.thoughtcrime.securesms.shiroikuma.SkSectionCategory
         android:key="sk_sec_page"
         android:title="@string/sk_section_page">
         <org.thoughtcrime.securesms.shiroikuma.SkSubheaderPreference android:title="@string/pref_fonts_category" />
@@ -282,6 +340,12 @@
             android:key="sk_reset_order"
             android:title="@string/sk_reset_order"
             android:summary="@string/sk_reset_order_summary"
+            android:layout="@layout/sk_pref_row"
+            android:persistent="false" />
+        <org.thoughtcrime.securesms.shiroikuma.SkActionPreference
+            android:key="sk_filter_reset_order"
+            android:title="@string/sk_filter_reset_order"
+            android:summary="@string/sk_filter_reset_order_summary"
             android:layout="@layout/sk_pref_row"
             android:persistent="false" />
         <org.thoughtcrime.securesms.shiroikuma.SkActionPreference

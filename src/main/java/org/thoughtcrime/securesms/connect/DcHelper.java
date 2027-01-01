@@ -332,8 +332,7 @@ public class DcHelper {
         intent.putExtra(Intent.EXTRA_STREAM, uri);
         intent.putExtra(Intent.EXTRA_TEXT, msg.getText());
         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        activity.startActivity(
-            Intent.createChooser(intent, activity.getString(R.string.chat_share_with_title)));
+        org.thoughtcrime.securesms.shiroikuma.SkShareDialog.open(activity, intent);
       }
     } catch (RuntimeException e) {
       Toast.makeText(
@@ -615,11 +614,7 @@ public class DcHelper {
                     sharingIntent.putExtra(Intent.EXTRA_EMAIL, email);
                   }
 
-                  Intent chooser = Intent.createChooser(sharingIntent, "Send using...");
-                  chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                  chooser.addFlags(Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
-
-                  context.startActivity(chooser);
+                  org.thoughtcrime.securesms.shiroikuma.SkShareDialog.open(context, sharingIntent);
                 })
             .setCancelable(false)
             .show();

@@ -27,8 +27,13 @@ final class SkFlowLayout extends ViewGroup {
       View c = getChildAt(i);
       if (c.getVisibility() == GONE) continue;
       c.measure(
-          MeasureSpec.makeMeasureSpec(avail, MeasureSpec.AT_MOST),
-          MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+          // a child with a size of its own (a swatch, an icon cell) keeps it
+          getChildMeasureSpec(
+              MeasureSpec.makeMeasureSpec(avail, MeasureSpec.AT_MOST), 0, c.getLayoutParams().width),
+          getChildMeasureSpec(
+              MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+              0,
+              c.getLayoutParams().height));
       if (x > 0 && x + c.getMeasuredWidth() > avail) {
         x = 0;
         y += line + gap;

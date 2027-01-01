@@ -407,6 +407,13 @@ public class Prefs {
     for (String key : new String[] {CALL_SIZE_DECISION, CALL_SIZE_CONTROL, CALL_SIZE_SMALL}) {
       setCallSize(context, key, getCallSizeDefault(key));
     }
+    org.thoughtcrime.securesms.shiroikuma.SkFilterPrefs filters =
+        org.thoughtcrime.securesms.shiroikuma.SkFilterPrefs.INSTANCE;
+    filters.open(context);
+    for (org.thoughtcrime.securesms.shiroikuma.SkFilterMeasure measure :
+        org.thoughtcrime.securesms.shiroikuma.SkFilterMeasure.values()) {
+      filters.setMeasure(measure, measure.getDefault());
+    }
   }
 
   public static int getNotificationPriority(Context context) {

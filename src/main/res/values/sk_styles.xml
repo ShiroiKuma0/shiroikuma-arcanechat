@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- shiroikuma fork: the file dialog (shiroikuma/SkFileDialogActivity) - the app stays in sight, dimmed, around its
+         panel. Every colour is set in code. -->
+    <style name="SkFileDialogTheme" parent="TextSecure.DarkNoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
+</resources>

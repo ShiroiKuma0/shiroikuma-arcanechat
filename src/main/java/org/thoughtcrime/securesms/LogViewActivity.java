@@ -102,7 +102,7 @@ public class LogViewActivity extends BaseActionBarActivity {
       intent.setType("text/plain");
       intent.putExtra(Intent.EXTRA_STREAM, uri);
       intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-      startActivity(Intent.createChooser(intent, getString(R.string.chat_share_with_title)));
+      org.thoughtcrime.securesms.shiroikuma.SkShareDialog.open(this, intent);
     } catch (Exception e) {
       Log.e(TAG, "failed to share log", e);
     }

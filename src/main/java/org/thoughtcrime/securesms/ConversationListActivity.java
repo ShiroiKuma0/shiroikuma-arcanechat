@@ -726,7 +726,7 @@ public class ConversationListActivity extends PassphraseRequiredActionBarActivit
     intent.setType("text/plain");
     String inviteURL = DcHelper.getContext(this).getSecurejoinQr(0);
     intent.putExtra(Intent.EXTRA_TEXT, getString(R.string.invite_friends_text, inviteURL));
-    startActivity(Intent.createChooser(intent, getString(R.string.chat_share_with_title)));
+    org.thoughtcrime.securesms.shiroikuma.SkShareDialog.open(this, intent);
   }
 
   private void addDeviceMessages(boolean fromWelcome) {

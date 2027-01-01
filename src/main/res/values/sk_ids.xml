@@ -4,4 +4,7 @@
     <item name="sk_styled" type="id" />
     <item name="sk_icon" type="id" />
     <item name="sk_menu_details" type="id" />
+    <item name="sk_filter_tag_chip" type="id" />
+    <item name="sk_filter_tag_pin" type="id" />
+    <item name="sk_filter_tag_group" type="id" />
 </resources>

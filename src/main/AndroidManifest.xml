@@ -273,6 +273,14 @@
             android:parentActivityName=".ApplicationPreferencesActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
 
+        <!-- shiroikuma fork: the one dialog for saving, opening and choosing a directory -->
+        <activity
+            android:name=".shiroikuma.SkFileDialogActivity"
+            android:exported="false"
+            android:theme="@style/SkFileDialogTheme"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
+
         <!-- shiroikuma fork: opens one conversation from its own link,
              shiroikuma-arcanechat://conversation/<profile>/<chat> - the link the screen_state
              automation method gives for a screenshot. It only opens; it has no screen of its own.
@@ -716,6 +724,30 @@
              correctly, and is never heard of. -->
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
+        <!-- shiroikuma fork: the share dialog - who takes what is shared, and who has destinations of its own -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- shiroikuma fork: every app, for the icon of a share pill -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>

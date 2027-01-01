@@ -310,7 +310,7 @@ public class StateExportReceiver extends BroadcastReceiver {
       bytes = target.length();
       writtenPath = target.getAbsolutePath();
     } else {
-      DocumentFile file = safDir.createFile("application/zip", name);
+      DocumentFile file = ShiroikumaExport.createExportFile(safDir, name);
       if (file == null) return "ERROR:cannot create " + name;
       CountingOutputStream counting = null;
       try (OutputStream raw = app.getContentResolver().openOutputStream(file.getUri())) {
@@ -450,6 +450,7 @@ public class StateExportReceiver extends BroadcastReceiver {
   /** Best-effort absolute path for a SAF document; falls back to the uri when it isn't derivable. */
   private static String absolutePathOf(Uri uri) {
     try {
+      if ("file".equals(uri.getScheme())) return uri.getPath();
       if ("com.android.externalstorage.documents".equals(uri.getAuthority())) {
         String[] split = DocumentsContract.getDocumentId(uri).split(":", 2);
         if (split.length == 2) {

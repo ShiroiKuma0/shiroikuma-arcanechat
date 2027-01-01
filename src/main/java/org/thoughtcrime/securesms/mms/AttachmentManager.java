@@ -18,7 +18,6 @@ package org.thoughtcrime.securesms.mms;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -631,22 +630,11 @@ public class AttachmentManager {
       intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
     }
 
+    // shiroikuma fork: the app's own file dialog; it starts this intent itself where it may not read
+    // the storage, and answers as Android's picker does.
     intent.setAction(Intent.ACTION_OPEN_DOCUMENT);
-    try {
-      activity.startActivityForResult(intent, requestCode);
-      return;
-    } catch (ActivityNotFoundException anfe) {
-      Log.w(TAG, "couldn't complete ACTION_OPEN_DOCUMENT, no activity found. falling back.");
-    }
-
-    intent.setAction(Intent.ACTION_GET_CONTENT);
-
-    try {
-      activity.startActivityForResult(intent, requestCode);
-    } catch (ActivityNotFoundException anfe) {
-      Log.w(TAG, "couldn't complete ACTION_GET_CONTENT intent, no activity found. falling back.");
-      Toast.makeText(activity, R.string.no_app_to_handle_data, Toast.LENGTH_LONG).show();
-    }
+    activity.startActivityForResult(
+        org.thoughtcrime.securesms.shiroikuma.SkFileChoice.content(activity, intent, 0), requestCode);
   }
 
   private void previewImageDraft(final @NonNull Slide slide) {

@@ -233,8 +233,11 @@ public class WebxdcActivity extends WebViewActivity implements DcEventCenter.DcE
             intent.putExtra(
                 Intent.EXTRA_ALLOW_MULTIPLE,
                 fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+            // shiroikuma fork: the app's own file dialog
             WebxdcActivity.this.startActivityForResult(
-                Intent.createChooser(intent, getString(R.string.select)), REQUEST_CODE_FILE_PICKER);
+                org.thoughtcrime.securesms.shiroikuma.SkFileChoice.content(
+                    WebxdcActivity.this, intent, R.string.sk_files_for_webxdc),
+                REQUEST_CODE_FILE_PICKER);
             return true;
           }
 

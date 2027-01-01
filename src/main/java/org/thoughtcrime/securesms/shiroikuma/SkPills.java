@@ -34,6 +34,7 @@ public final class SkPills {
   /** Labels that delete something: a button carrying one is red. */
   private static final int[] DESTRUCTIVE = {
     R.string.delete,
+    R.string.sk_files_replace,
     R.string.delete_for_me,
     R.string.delete_for_everyone,
     R.string.menu_delete_chat,

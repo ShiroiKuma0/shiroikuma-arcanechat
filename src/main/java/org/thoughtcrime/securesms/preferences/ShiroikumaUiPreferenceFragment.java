@@ -52,13 +52,20 @@ import org.thoughtcrime.securesms.shiroikuma.SkSwitches;
 import org.thoughtcrime.securesms.automation.AutomationAuth;
 import org.thoughtcrime.securesms.automation.StateExportReceiver;
 import org.thoughtcrime.securesms.components.AutomationTokenPreference;
-import org.thoughtcrime.securesms.components.ColorPickerDialog;
 import org.thoughtcrime.securesms.components.DeliveryStatusView;
 import org.thoughtcrime.securesms.components.FontPickerDialog;
 import org.thoughtcrime.securesms.components.SwitchPreferenceCompat;
 import org.thoughtcrime.securesms.components.TickGlyphDialog;
 import org.thoughtcrime.securesms.components.TickSizeDialog;
 import org.thoughtcrime.securesms.shiroikuma.SkCallSizeDialog;
+import org.thoughtcrime.securesms.shiroikuma.SkColorPickerDialog;
+import org.thoughtcrime.securesms.shiroikuma.SkFileChoice;
+import org.thoughtcrime.securesms.shiroikuma.SkFileAccess;
+import org.thoughtcrime.securesms.shiroikuma.SkFiles;
+import org.thoughtcrime.securesms.shiroikuma.SkFilterMeasure;
+import org.thoughtcrime.securesms.shiroikuma.SkFilterPrefs;
+import org.thoughtcrime.securesms.shiroikuma.SkMeasureDialog;
+import org.thoughtcrime.securesms.shiroikuma.SkTagStore;
 import org.thoughtcrime.securesms.util.FontUtil;
 import org.thoughtcrime.securesms.util.Prefs;
 import org.thoughtcrime.securesms.util.ResUtil;
@@ -76,15 +83,25 @@ import org.thoughtcrime.securesms.util.views.ProgressDialog;
  */
 public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment {
 
-  // Pick a .ttf/.otf file directly and reference it in place (no copy) by its real path; loading
-  // arbitrary paths needs All-files access on API 30+. After a grant returns we proceed to the picker.
-  private final ActivityResultLauncher<Intent> allFilesLauncher =
-      registerForActivityResult(
-          new ActivityResultContracts.StartActivityForResult(),
-          result -> {
-            if (hasStoragePermission()) launchFontPicker();
-            else Toast.makeText(getContext(), R.string.sk_storage_not_granted, Toast.LENGTH_SHORT).show();
-          });
+  // Every file and directory is chosen in the app's own dialog (SkFileChoice); each launcher gets the
+  // place that was chosen. Below Android 11 the reading permission is still asked for first, since a
+  // font is referenced in place by its real path.
+  private interface OnPlace {
+    void at(@NonNull Uri uri);
+  }
+
+  private ActivityResultLauncher<Intent> placeLauncher(OnPlace then) {
+    return registerForActivityResult(
+        new ActivityResultContracts.StartActivityForResult(),
+        result -> {
+          Uri uri =
+              result.getResultCode() == android.app.Activity.RESULT_OK
+                  ? SkFileChoice.picked(result.getData())
+                  : null;
+          if (uri != null) then.at(uri);
+        });
+  }
+
   private final ActivityResultLauncher<String> readPermLauncher =
       registerForActivityResult(
           new ActivityResultContracts.RequestPermission(),
@@ -92,36 +109,22 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
             if (granted) launchFontPicker();
             else Toast.makeText(getContext(), R.string.sk_storage_not_granted, Toast.LENGTH_SHORT).show();
           });
-  private final ActivityResultLauncher<String[]> fontPickLauncher =
-      registerForActivityResult(
-          new ActivityResultContracts.OpenDocument(),
-          uri -> {
-            if (uri != null) onFontPicked(uri);
-          });
+  private final ActivityResultLauncher<Intent> fontPickLauncher =
+      placeLauncher(uri -> onFontPicked(uri));
 
-  // shiroikuma fork: Export/Import (Kōjiki-style). SAF folder picker for the export directory,
-  // save-as fallback when no directory is set, and the import file picker.
-  private final ActivityResultLauncher<Uri> eimDirPickerLauncher =
-      registerForActivityResult(
-          new ActivityResultContracts.OpenDocumentTree(),
-          uri -> {
-            if (uri != null) onEximportDirPicked(uri);
-          });
-  private final ActivityResultLauncher<String> eimSaveAsLauncher =
-      registerForActivityResult(
-          new ActivityResultContracts.CreateDocument("application/zip"),
-          uri -> {
-            if (uri != null) writePendingExportTo(uri);
-          });
-  private final ActivityResultLauncher<String[]> eimImportLauncher =
-      registerForActivityResult(
-          new ActivityResultContracts.OpenDocument(),
-          uri -> {
-            if (uri != null) onEximportFilePicked(uri);
-          });
+  // shiroikuma fork: Export/Import (Kōjiki-style): the export directory, save-as where none is set,
+  // and the file to import.
+  private final ActivityResultLauncher<Intent> eimDirPickerLauncher =
+      placeLauncher(uri -> onEximportDirPicked(uri));
+  private final ActivityResultLauncher<Intent> eimSaveAsLauncher =
+      placeLauncher(uri -> writePendingExportTo(uri));
+  private final ActivityResultLauncher<Intent> eimImportLauncher =
+      placeLauncher(uri -> onEximportFilePicked(uri));
+  private final ActivityResultLauncher<Intent> tagListLauncher =
+      placeLauncher(uri -> onTagListPicked(uri));
   private List<ShiroikumaExport.Cat> pendingExportCats;
   private List<ShiroikumaExport.Cat> pendingImportCats;
-  @Nullable private TextView eimFolderTv;
+  @Nullable private TextView eimDirectoryTv;
   @Nullable private TextView eimStatusTv;
   @Nullable private ProgressDialog eimProgressDialog;
   @Nullable private AlertDialog eximDialog;
@@ -172,8 +175,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     if (addFontPref != null) {
       addFontPref.setOnPreferenceClickListener(
           p -> {
-            if (hasStoragePermission()) launchFontPicker();
-            else requestStoragePermission();
+            addFont();
             return true;
           });
     }
@@ -188,6 +190,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     }
 
     initializeAutomationPrefs();
+    initializeFilePrefs();
 
     Preference resetPref = findPreference("pref_reset_ui");
     if (resetPref != null) {
@@ -215,6 +218,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
   public void onResume() {
     super.onResume();
     refreshCallOverlay();
+    refreshFilePrefs();
     refreshEximportRow();
   }
 
@@ -353,7 +357,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     desc.setTextSize(13);
     root.addView(desc);
 
-    // export-directory box: caption + current folder, tap to (re)choose
+    // export-directory box: caption + current directory, tap to (re)choose
     LinearLayout dirBox = new LinearLayout(ctx);
     dirBox.setOrientation(LinearLayout.VERTICAL);
     int boxPad = (int) (12 * dp);
@@ -368,10 +372,13 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     dirCaption.setTextColor(dim);
     dirCaption.setTextSize(12);
     dirBox.addView(dirCaption);
-    eimFolderTv = new TextView(ctx);
-    eimFolderTv.setTextSize(15);
-    dirBox.addView(eimFolderTv);
-    dirBox.setOnClickListener(v -> eimDirPickerLauncher.launch(ShiroikumaExport.getDirUri(ctx)));
+    eimDirectoryTv = new TextView(ctx);
+    eimDirectoryTv.setTextSize(15);
+    dirBox.addView(eimDirectoryTv);
+    dirBox.setOnClickListener(v -> 
+            eimDirPickerLauncher.launch(
+                SkFileChoice.directory(
+                    ctx, R.string.sk_files_for_export_directory, ShiroikumaExport.getDirUri(ctx))));
     root.addView(dirBox, dirLp);
 
     eimStatusTv = new TextView(ctx);
@@ -422,7 +429,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
             .setNeutralButton(android.R.string.cancel, null)
             .setOnDismissListener(
                 d -> {
-                  eimFolderTv = null;
+                  eimDirectoryTv = null;
                   eimStatusTv = null;
                   eximDialog = null;
                 })
@@ -479,17 +486,17 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
   /** Updates the folder-name and last-export lines inside the open dialog. */
   private void refreshEximportDialogStatus() {
     Context ctx = getContext();
-    if (ctx == null || eimFolderTv == null || eimStatusTv == null) return;
+    if (ctx == null || eimDirectoryTv == null || eimStatusTv == null) return;
     int accent = ResUtil.getColor(ctx, R.attr.colorAccent);
     DocumentFile dir = ShiroikumaExport.getExportDir(ctx);
     if (dir != null) {
       String name = dir.getName();
       Uri uri = ShiroikumaExport.getDirUri(ctx);
-      eimFolderTv.setText(name != null ? name : (uri != null ? uri.getLastPathSegment() : ""));
-      eimFolderTv.setTextColor(accent);
+      eimDirectoryTv.setText(uri != null ? SkFiles.label(uri) : name);
+      eimDirectoryTv.setTextColor(accent);
     } else {
-      eimFolderTv.setText(R.string.eim_dir_unset);
-      eimFolderTv.setTextColor(SkRoles.get(requireContext(), SkRole.DELETE));
+      eimDirectoryTv.setText(R.string.eim_dir_unset);
+      eimDirectoryTv.setTextColor(SkRoles.get(requireContext(), SkRole.DELETE));
     }
     TextView statusTv = eimStatusTv;
     Context app = ctx.getApplicationContext();
@@ -558,7 +565,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
             try {
               DocumentFile dir = ShiroikumaExport.getExportDir(app);
               String name = ShiroikumaExport.exportFileName();
-              file = dir != null ? dir.createFile("application/zip", name) : null;
+              file = dir != null ? ShiroikumaExport.createExportFile(dir, name) : null;
               if (file == null) throw new IllegalStateException("could not create " + name);
               try (OutputStream out =
                   app.getContentResolver().openOutputStream(file.getUri())) {
@@ -587,7 +594,13 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     } else {
       // no directory configured - fall back to a save-as picker, export runs once the uri is known
       pendingExportCats = cats;
-      eimSaveAsLauncher.launch(ShiroikumaExport.exportFileName());
+      eimSaveAsLauncher.launch(
+          SkFileChoice.save(
+              ctx,
+              R.string.sk_files_for_export,
+              ShiroikumaExport.getDirUri(ctx),
+              ShiroikumaExport.exportFileName(),
+              "application/zip"));
     }
   }
 
@@ -612,7 +625,8 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
                 });
           } catch (Exception e) {
             try {
-              android.provider.DocumentsContract.deleteDocument(app.getContentResolver(), uri);
+              if (SkFiles.isPath(uri)) new File(String.valueOf(uri.getPath())).delete();
+              else android.provider.DocumentsContract.deleteDocument(app.getContentResolver(), uri);
             } catch (Exception ignored) {
             }
             Util.runOnMain(
@@ -636,7 +650,15 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
       return;
     }
     pendingImportCats = cats;
-    eimImportLauncher.launch(new String[] {"application/zip", "application/octet-stream", "*/*"});
+    eimImportLauncher.launch(
+        SkFileChoice.file(
+            ctx,
+            R.string.sk_files_for_import,
+            ShiroikumaExport.getDirUri(ctx),
+            new String[] {"zip"},
+            "application/zip",
+            "application/octet-stream",
+            "*/*"));
   }
 
   private void onEximportFilePicked(Uri uri) {
@@ -715,30 +737,12 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     Runtime.getRuntime().exit(0);
   }
 
-  private boolean hasStoragePermission() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      return Environment.isExternalStorageManager();
-    }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      return ContextCompat.checkSelfPermission(
-              requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE)
-          == PackageManager.PERMISSION_GRANTED;
-    }
-    return true;
-  }
-
-  private void requestStoragePermission() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      Toast.makeText(getContext(), R.string.sk_font_grant_access, Toast.LENGTH_LONG).show();
-      try {
-        allFilesLauncher.launch(
-            new Intent(
-                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                Uri.parse("package:" + requireContext().getPackageName())));
-      } catch (Exception e) {
-        allFilesLauncher.launch(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-      }
-    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+  private void addFont() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+        && Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+        && ContextCompat.checkSelfPermission(
+                requireContext(), Manifest.permission.READ_EXTERNAL_STORAGE)
+            != PackageManager.PERMISSION_GRANTED) {
       readPermLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
     } else {
       launchFontPicker();
@@ -746,7 +750,13 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
   }
 
   private void launchFontPicker() {
-    fontPickLauncher.launch(new String[] {"*/*"});
+    fontPickLauncher.launch(
+        SkFileChoice.file(
+            requireContext(),
+            R.string.sk_files_for_font,
+            null,
+            new String[] {"ttf", "otf", "ttc"},
+            "*/*"));
   }
 
   // Reference the picked file by its real path (no copy). Falls back to copying into the app's
@@ -755,7 +765,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     Context ctx = getContext();
     if (ctx == null) return;
     String path = resolveFontPath(ctx, uri);
-    if (path == null || !new File(path).exists()) {
+    if (path == null || !new File(path).canRead()) {
       path = FontUtil.copyToInternal(ctx, uri, queryDisplayName(ctx, uri));
     }
     if (path == null) {
@@ -768,6 +778,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
   }
 
   private String resolveFontPath(Context ctx, Uri uri) {
+    if (SkFiles.isPath(uri)) return uri.getPath();
     try {
       if ("com.android.externalstorage.documents".equals(uri.getAuthority())) {
         String docId = android.provider.DocumentsContract.getDocumentId(uri);
@@ -858,6 +869,109 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
             return true;
           });
     }
+  }
+
+  /** The file dialog: the access it needs, the tag list of its search; the measures of the filters. */
+  private void initializeFilePrefs() {
+    Preference access = findPreference("sk_files_access");
+    if (access != null) {
+      access.setVisible(SkFiles.getAskable());
+      access.setOnPreferenceClickListener(
+          p -> {
+            // whoever comes here wants the app's own dialog: a refusal is forgotten
+            SkFileAccess.setDeclined(false);
+            SkFiles.openSettings(requireContext());
+            return true;
+          });
+    }
+    Preference list = findPreference("sk_tag_list");
+    if (list != null) {
+      list.setOnPreferenceClickListener(
+          p -> {
+            Context ctx = requireContext();
+            String path = SkTagStore.path(ctx);
+            tagListLauncher.launch(
+                SkFileChoice.file(
+                    ctx,
+                    R.string.sk_files_for_tag_list,
+                    path.isEmpty() ? null : Uri.fromFile(new File(path).getParentFile()),
+                    new String[] {"org"},
+                    "*/*"));
+            return true;
+          });
+    }
+    Preference none = findPreference("sk_tag_list_clear");
+    if (none != null) {
+      none.setOnPreferenceClickListener(
+          p -> {
+            SkTagStore.store(requireContext(), "");
+            refreshFilePrefs();
+            return true;
+          });
+    }
+    SkFilterPrefs.INSTANCE.open(requireContext());
+    for (SkFilterMeasure measure : SkFilterMeasure.values()) {
+      Preference row = findPreference("sk_filter_m_" + measure.getKey());
+      if (row == null) continue;
+      row.setSummary(SkFilterPrefs.INSTANCE.measure(measure) + " dp");
+      row.setOnPreferenceClickListener(
+          p -> {
+            SkMeasureDialog.show(
+                requireContext(),
+                String.valueOf(p.getTitle()),
+                measure.getMin(),
+                measure.getMax(),
+                measure.getDefault(),
+                SkFilterPrefs.INSTANCE.measure(measure),
+                value -> {
+                  SkFilterPrefs.INSTANCE.setMeasure(measure, value);
+                  p.setSummary(value + " dp");
+                });
+            return true;
+          });
+    }
+    Preference order = findPreference("sk_filter_reset_order");
+    if (order != null) {
+      order.setOnPreferenceClickListener(
+          p -> {
+            SkFilterPrefs.INSTANCE.resetOrder();
+            Toast.makeText(getContext(), R.string.sk_filter_was_reset, Toast.LENGTH_SHORT).show();
+            return true;
+          });
+    }
+  }
+
+  private void refreshFilePrefs() {
+    Preference access = findPreference("sk_files_access");
+    if (access != null) {
+      access.setSummary(
+          SkFiles.getAllowed() ? R.string.sk_files_access_on : R.string.sk_files_access_off);
+    }
+    String path = SkTagStore.path(requireContext());
+    Preference list = findPreference("sk_tag_list");
+    if (list != null) {
+      list.setSummary(
+          (path.isEmpty() ? getString(R.string.sk_tag_list_none) : path)
+              + "\n"
+              + getString(R.string.sk_tag_list_note));
+    }
+    Preference none = findPreference("sk_tag_list_clear");
+    if (none != null) none.setVisible(!path.isEmpty());
+  }
+
+  private void onTagListPicked(@NonNull Uri uri) {
+    Context ctx = getContext();
+    if (ctx == null) return;
+    // read again whenever it has changed, so it has to be a path
+    File file = SkFiles.directory(uri);
+    if (file == null || !file.canRead()) {
+      Toast.makeText(
+              ctx, getString(R.string.sk_files_not_taken, uri.getLastPathSegment()), Toast.LENGTH_LONG)
+          .show();
+      return;
+    }
+    SkTagStore.store(ctx, file.getPath());
+    refreshFilePrefs();
   }
 
   private void refreshCallOverlay() {
@@ -1002,6 +1116,9 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     {"compose", SkIcons.Icon.EDIT, SkRole.SECTION_WORDS, SkRole.Section.COMPOSE},
     {"ticks", SkIcons.Icon.TICK2, SkRole.SECTION_BASE, SkRole.Section.TICKS},
     {"calls", SkIcons.Icon.PHONE, SkRole.SECTION_CONTROLS, SkRole.Section.CALLS},
+    {"files", SkIcons.Icon.DIRECTORY, SkRole.SECTION_FRAME, SkRole.Section.FILES},
+    {"filters", SkIcons.Icon.SEARCH, SkRole.SECTION_CONTROLS, SkRole.Section.FILTERS},
+    {"share", SkIcons.Icon.FORWARD, SkRole.SECTION_REACH, SkRole.Section.SHARE},
     {"page", SkIcons.Icon.GEAR, SkRole.SECTION_BASE, SkRole.Section.PAGE},
     {"custom_fonts", SkIcons.Icon.BOOK, SkRole.SECTION_WORDS, null},
     {"maintenance", SkIcons.Icon.WARNING, SkRole.SECTION_WARNING, null},
@@ -1149,18 +1266,19 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
     final Context ctx = requireContext();
     final SkRole role = row.role();
     final int now = SkRoles.get(ctx, role);
-    ColorPickerDialog.show(
+    new SkColorPickerDialog(
         ctx,
-        row.getTitle() == null ? "" : row.getTitle().toString(),
         now,
+        row.getTitle() == null ? "" : row.getTitle(),
+        null,
         color -> {
-          // the picker is opaque; a role that is see-through by design keeps its alpha
-          int alpha = role.kind == SkRole.Kind.ALPHA ? (now & 0xFF000000) : 0xFF000000;
-          SkRoles.set(ctx, role, alpha | (color & 0x00FFFFFF));
-          requireActivity().recreate();
-        },
-        () -> {
-          SkRoles.reset(ctx, role);
+          if (color == null) {
+            SkRoles.reset(ctx, role);
+          } else {
+            // the picker is opaque; a role that is see-through by design keeps its alpha
+            int alpha = role.kind == SkRole.Kind.ALPHA ? (now & 0xFF000000) : 0xFF000000;
+            SkRoles.set(ctx, role, alpha | (color & 0x00FFFFFF));
+          }
           requireActivity().recreate();
         });
   }

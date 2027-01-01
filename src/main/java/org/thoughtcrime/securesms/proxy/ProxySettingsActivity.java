@@ -130,8 +130,7 @@ public class ProxySettingsActivity extends BaseActionBarActivity
                   Intent intent = new Intent(Intent.ACTION_SEND);
                   intent.setType("text/plain");
                   intent.putExtra(Intent.EXTRA_TEXT, proxyUrl);
-                  startActivity(
-                      Intent.createChooser(intent, getString(R.string.chat_share_with_title)));
+                  org.thoughtcrime.securesms.shiroikuma.SkShareDialog.open(this, intent);
                 })
             .show();
   }

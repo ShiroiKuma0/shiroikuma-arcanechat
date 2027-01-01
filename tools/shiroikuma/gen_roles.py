@@ -38,6 +38,9 @@ SECTIONS = [
     ("COMPOSE", "Message bar", "メッセージ入力バー"),
     ("TICKS", "Delivery ticks", "送信状態の印"),
     ("CALLS", "Call screen", "通話画面"),
+    ("FILES", "File dialog", "ファイルダイアログ"),
+    ("FILTERS", "Filters", "絞り込み"),
+    ("SHARE", "Share dialog", "共有画面"),
     ("PAGE", "Settings pages", "設定ページ"),
 ]
 
@@ -235,6 +238,59 @@ role("CALL_ANSWER", "CALLS", "#00A550", "Answer", "応答", names=["calls_green"
 role("CALL_DECLINE", "CALLS", "#D50000", "Decline and End", "拒否と終了", names=["calls_red"])
 role("CALL_HANDSET", "CALLS", "#FFFFFF", "Handset on Answer, Decline and End", "応答・拒否・終了の受話器",
      names=["calls_button_foreground"])
+
+# ---- File dialog
+role("FILE_SURROUND", "FILES", "@70:BACKGROUND", "Around the panel", "パネルの周り")
+role("FILE_SAVE", "FILES", "#FF8000", "Save: ring and main button", "保存：輪と主ボタン")
+role("FILE_OPEN", "FILES", "#00B0FF", "Open: ring and main button", "開く：輪と主ボタン")
+role("FILE_DIRECTORY", "FILES", "#0066FF", "Directories", "ディレクトリ")
+role("FILE_NAME", "FILES", "#00B0FF", "File name: icons", "ファイル名：アイコン")
+role("FILE_BOX_FRAME", "FILES", "~70", "Boxes: frame", "囲みの枠")
+role("FILE_MARK", "FILES", "=ACCENT", "Marked file: frame", "選択したファイルの枠")
+role("FILE_BACK", "FILES", "~55", "Files that stand back", "控えめに示すファイル")
+role("FILE_TOOL", "FILES", "=ACCENT", "Tools: search, order, look, hidden ones", "ツール：検索・並び順・表示形式・隠しファイル")
+role("FILE_ROW_LINE", "FILES", "~30", "Rows: line", "行の線")
+role("FILE_GRIP", "FILES", "=ACCENT", "Scroll grip", "スクロールつまみ")
+role("FILE_ROOM", "FILES", "=ACCENT", "Storage bar: used", "ストレージのバー：使用中")
+role("FILE_ROOM_TRACK", "FILES", "~35", "Storage bar: free", "ストレージのバー：空き")
+role("FILE_WARNING", "FILES", "=DELETE", "Little room, and what cannot be read", "空き不足と読み込めないもの")
+role("SEARCH_NAME", "FILES", "#FF3D7F", "Search: sign of the name", "検索：名前の記号")
+role("SEARCH_TAGS", "FILES", "#00B0FF", "Search: tags", "検索：タグ")
+role("SEARCH_REGEX", "FILES", "#FF8000", "Search: regular expressions", "検索：正規表現")
+role("SEARCH_HOW", "FILES", "#0066FF", "Search: the open book", "検索：使い方の本")
+
+# ---- Filters
+role("FILTER_BASE", "FILTERS", "=ACCENT", "Buttons of the filter row", "絞り込みの行のボタン")
+role("FILTER_COUNT_FOUND", "FILTERS", "=ACCENT", "Count: found", "件数：見つかった数")
+role("FILTER_COUNT_TOTAL", "FILTERS", "=NOTE", "Count: of how many", "件数：全体の数")
+role("FILTER_BADGE_GROUND", "FILTERS", "=ACCENT", "Number of filters: ground", "絞り込みの数：地")
+role("FILTER_BADGE_TEXT", "FILTERS", "=BACKGROUND", "Number of filters: digits", "絞り込みの数：数字")
+role("FILTER_PANEL_FRAME", "FILTERS", "=ACCENT", "Opened filters: frame", "開いた絞り込み：枠")
+role("FILTER_PANEL_GROUND", "FILTERS", "=BACKGROUND", "Opened filters: ground", "開いた絞り込み：地")
+role("FILTER_HELP", "FILTERS", "=NOTE", "Help line", "説明の行")
+role("FILTER_DROP_MARK", "FILTERS", "=ACCENT", "Where a carried filter lands", "運んだ絞り込みの置き場所")
+role("FOUND_KINDS", "FILTERS", "#0066FF", "Heading: kinds", "見出し：種類")
+role("FOUND_CODES", "FILTERS", "=ACCENT", "Codes", "コード")
+role("FOUND_YEARS", "FILTERS", "#FF8000", "Years", "年")
+role("FOUND_DIRECTORIES", "FILTERS", "#FFFFFF", "Kind: directories", "種類：ディレクトリ")
+role("FOUND_PICTURES", "FILTERS", "#00B0FF", "Kind: pictures", "種類：画像")
+role("FOUND_VIDEOS", "FILTERS", "#FF3D7F", "Kind: videos", "種類：動画")
+role("FOUND_AUDIO", "FILTERS", "#FF8000", "Kind: audio", "種類：音声")
+role("FOUND_DOCUMENTS", "FILTERS", "=ACCENT", "Kind: documents", "種類：文書")
+role("FOUND_ARCHIVES", "FILTERS", "#8C8C00", "Kind: archives", "種類：アーカイブ")
+role("FOUND_APPS", "FILTERS", "#FF0000", "Kind: apps", "種類：アプリ")
+role("FOUND_OTHER", "FILTERS", "#9E9E9E", "Kind: other", "種類：その他")
+
+# ---- Share dialog
+role("SHARE_FRAME", "SHARE", "=MENU_ROW_FRAME", "Pills: frame", "ボタンの枠")
+role("SHARE_LABEL", "SHARE", "=MENU_LABEL", "Pills: name", "ボタンの名前")
+role("SHARE_ADD", "SHARE", "=ICON_SHARE", "Add…: sign", "「追加…」の記号")
+role("SHARE_COUNT", "SHARE", "#C8C800", "Count over the list: digits", "一覧の上の件数：数字")
+role("SHARE_COUNT_GROUND", "SHARE", "=DIALOG_GROUND", "Count over the list: ground", "一覧の上の件数：地")
+role("SHARE_GRIP", "SHARE", "=ACCENT", "Scroll grip", "スクロールつまみ")
+role("SHARE_TRACK", "SHARE", "~35", "Scroll grip: line", "スクロールつまみの線")
+role("SHARE_TILE", "SHARE", "~55", "Editor: frames of icons and colours", "編集：アイコンと色の枠")
+role("SHARE_CAUTION", "SHARE", "#FF8000", "Editor: note on a protected contact", "編集：保護された連絡先の注意書き")
 
 # ---- Settings pages
 role("HEADING", "PAGE", "=ACCENT", "Section heading", "セクションの見出し")

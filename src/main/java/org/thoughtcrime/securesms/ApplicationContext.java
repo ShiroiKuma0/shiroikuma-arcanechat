@@ -151,6 +151,7 @@ public class ApplicationContext extends Application {
     org.thoughtcrime.securesms.shiroikuma.SkPalette.install(this);
     // shiroikuma fork: which activity is in front, for the screen_state automation method.
     org.thoughtcrime.securesms.shiroikuma.SkScreenState.install(this);
+    org.thoughtcrime.securesms.shiroikuma.SkFileAccess.install(this);
 
     Thread.setDefaultUncaughtExceptionHandler(
         (thread, throwable) -> {

@@ -23,4 +23,6 @@
     <external-path
         name="external_download"
         path="Download" />
+    <!-- shiroikuma fork: what the file dialog hands over (SkFileDialogActivity) lies on the storages, never in /data -->
+    <root-path name="storage" path="storage/" />
 </paths>
