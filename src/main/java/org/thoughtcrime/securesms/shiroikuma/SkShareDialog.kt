@@ -339,11 +339,10 @@ class SkShareDialog private constructor(private val activity: ComponentActivity,
 
         private fun look(context: Context, send: Intent): Found {
             val manager = context.packageManager
-            val isAddressed = SkShareDestination.isAddressed(send)
+            val takesTargets = SkShareDestination.takesTargets(send)
             val hidden = SkShare.hidden.toSet()
-            // a mail that goes to someone already has no use for another destination
             val pills = ArrayList<Entry>()
-            if (!isAddressed) SkShare.links.mapTo(pills) { Entry(linkPill(context, it), null) }
+            if (takesTargets) SkShare.links.mapTo(pills) { Entry(linkPill(context, it), null) }
             val infos = try {
                 manager.queryIntentActivities(Intent(send).setComponent(null), PackageManager.MATCH_DEFAULT_ONLY)
             } catch (e: RuntimeException) {
@@ -356,7 +355,7 @@ class SkShareDialog private constructor(private val activity: ComponentActivity,
                 val icon = runCatching { info.loadIcon(manager) }.getOrNull()
                 Entry(SkSharePill(component.flattenToString(), info.loadLabel(manager).toString(), { icon }), component)
             }.sortedBy { it.pill.name.lowercase() }.toCollection(pills)
-            return Found(pills, if (isAddressed) emptyList() else SkShareDestination.offeringApps(context))
+            return Found(pills, if (takesTargets) SkShareDestination.offeringApps(context) else emptyList())
         }
 
         /** A direct target whose app is gone stays, so that it can be removed. */

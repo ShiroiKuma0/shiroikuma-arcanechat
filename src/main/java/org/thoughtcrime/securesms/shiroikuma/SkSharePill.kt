@@ -93,7 +93,7 @@ class SkSharePill(
         /** The colours the editor offers after "Own colours"; the last swatch opens the picker. The same in every sister app. */
         val COLORS: IntArray = intArrayOf(
             0xFF3399FF.toInt(), 0xFFFFFF00.toInt(), 0xFF8C8C00.toInt(), 0xFFFF2222.toInt(), 0xFFFF8800.toInt(),
-            0xFF33DD33.toInt(), 0xFF00DDEE.toInt(), 0xFFAA66FF.toInt(), 0xFFFFFFFF.toInt()
+            0xFF33DD33.toInt(), 0xFF00DDEE.toInt(), 0xFFFFFFFF.toInt()
         )
 
         fun glyphRes(key: String): Int = GLYPHS.firstOrNull { it.first == key }?.second ?: R.drawable.sk_ic_share_send

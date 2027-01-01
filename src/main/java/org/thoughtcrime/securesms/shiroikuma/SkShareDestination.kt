@@ -41,6 +41,7 @@ object SkShareDestination {
 
     private const val PICTURE_MOST_PX = 96
     private const val PICTURE_MOST_BYTES = 128 * 1024
+    private const val MAIL = "message/rfc822"
     private const val DAY = 24 * 3600 * 1000L
 
     class Request(val packageName: String, val current: String?)
@@ -76,14 +77,20 @@ object SkShareDestination {
         send.action == Intent.ACTION_SENDTO || !send.getStringExtra(Intent.EXTRA_EMAIL).isNullOrEmpty() ||
             send.getStringArrayExtra(Intent.EXTRA_EMAIL).orEmpty().any { !it.isNullOrEmpty() }
 
-    /** The intent that takes [send] to the target; null when its app does not take it. */
+    /** Whether a direct target has something to take: not from a mail to someone that carries neither a file nor a text. */
+    fun takesTargets(send: Intent): Boolean =
+        !isAddressed(send) || files(send).isNotEmpty() || !send.getStringExtra(Intent.EXTRA_TEXT).isNullOrEmpty()
+
+    /** The intent that takes [send] to the target, never with the address of a mail; null when its app does not take it. */
     fun sending(context: Context, link: SkShare.Link, send: Intent): Intent? {
         val text = send.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         val subject = send.getStringExtra(Intent.EXTRA_SUBJECT).orEmpty()
         val files = files(send)
         if (files.isNotEmpty()) {
-            return sendingFiles(context, link, files, send.type ?: "*/*")?.apply {
-                // what a file is shared with goes along, as with every other app
+            val type = send.type?.takeIf { !isAddressed(send) && it != MAIL } ?: typeOf(context, files)
+            return sendingFiles(context, link, files, type)?.apply {
+                // what a file is shared with goes along, as with every other app; of a mail to someone only the files
+                if (isAddressed(send)) return@apply
                 if (text.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, text)
                 if (subject.isNotEmpty()) putExtra(Intent.EXTRA_SUBJECT, subject)
             }
@@ -93,6 +100,20 @@ object SkShareDestination {
         val file = textFile(context, subject, text)
         val type = if (file.name.endsWith(".html")) "text/html" else "text/plain"
         return sendingFiles(context, link, listOf(FileProviderUtil.getUriFor(context, file)), type)
+    }
+
+    /** What the files are themselves - of a mail the type says only that it is one -: one type, one kind, or anything. */
+    private fun typeOf(context: Context, files: List<Uri>): String {
+        val types = files.map { file ->
+            try {
+                context.contentResolver.getType(file)
+            } catch (e: RuntimeException) {
+                null
+            } ?: return "*/*"
+        }.distinct()
+        if (types.size == 1) return types[0]
+        val kinds = types.map { it.substringBefore('/') }.distinct()
+        return if (kinds.size == 1) "${kinds[0]}/*" else "*/*"
     }
 
     /**
