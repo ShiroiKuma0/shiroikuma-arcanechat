@@ -6,11 +6,11 @@
 
 **A fully re-themeable ArcaneChat — every colour, font, and surface yours, plus automation hooks no stock messenger has.**
 
-A fork of [ArcaneChat for Android](https://github.com/ArcaneChat/android) with **major additions**: the **black-yellow theme** of the 白い熊 family with **129 settable colour roles**, pill buttons, pill menus and outlined switches throughout, per-surface fonts, **configurable delivery ticks**, selectable chat-list styles, full export/import of **accounts and every setting**, **automation hooks** that let a companion app back this one up — data and all — and restore it onto a wiped phone, a companion-app "protected contacts" privacy channel, and profile copy conveniences.
+A fork of [ArcaneChat for Android](https://github.com/ArcaneChat/android) with **major additions**: the **black-yellow theme** of the 白い熊 family with **176 settable colour roles**, pill buttons, pill menus and outlined switches throughout, **file and share dialogs of its own**, per-surface fonts, **configurable delivery ticks**, selectable chat-list styles, full export/import of **accounts and every setting**, **automation hooks** that let a companion app back this one up — data and all — and restore it onto a wiped phone, a companion-app "protected contacts" privacy channel, and profile copy conveniences.
 
 Installs **side-by-side** with official ArcaneChat (app id `shiroikuma.arcanechat`).
 
-**📥 Latest release: [`2.69.0+006`](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases)
+**📥 Latest release: [`2.69.0+009`](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-arcanechat/releases)
 
 </div>
 
@@ -18,7 +18,7 @@ Installs **side-by-side** with official ArcaneChat (app id `shiroikuma.arcanecha
 
 ## 🎨 Every surface, your colours
 
-A dedicated **白い熊 ArcaneChat UI** settings page (reachable from the chat-list menu, Settings, or a **long-press on the toolbar's ⋮ button**) controls the app's whole look through **129 colour roles in 17 sections**: every kind of text, frame, ground, icon, divider and control state has a role of its own — buttons, dialogs, switches, menus, lists, bars, toasts, message bubbles (incoming and outgoing apart), the chat list, the call screen — each picked with a live RGB/hex colour picker and each with its own **Default** button. Defaults are the fork's signature **yellow-on-black**; **Reset all colours** restores them.
+A dedicated **白い熊 ArcaneChat UI** settings page (reachable from the chat-list menu, Settings, or a **long-press on the toolbar's ⋮ button**) controls the app's whole look through **176 colour roles in 20 sections**: every kind of text, frame, ground, icon, divider and control state has a role of its own — buttons, dialogs, switches, menus, lists, bars, toasts, message bubbles (incoming and outgoing apart), the chat list, the call screen, the file and share dialogs — each picked with a colour picker that has swatches, RGB sliders, a hex field and a live preview and each with its own **Default** button. Defaults are the fork's signature **yellow-on-black**; **Reset all colours** restores them.
 
 The page itself is built to be found in: a **chip index** of its sections on top (tap to jump, long-press to drag the sections into your own order), **folding sections** with coloured icons, and a pill that opens the app's own settings.
 
@@ -30,6 +30,14 @@ Even a **toast** is a pill in colours of its own, and so is the bar that offers 
 
 The palette is disciplined: black is **`#000000`** on every surface — toolbars, dialogs, the compose bar, date pills, the scroll-to-bottom button — never a near-black that reads greenish next to the yellow, and yellow is **`#FFFF00`**, never amber. Every dialog in the app carries the accent border, including ones deep inside stock ArcaneChat.
 
+## 📂 A file dialog of its own
+
+Attaching, opening, saving and choosing a directory all happen in **one dialog of the app itself**, not in Android's picker. The list comes in **five looks**, from compact rows to large tiles, and four orders; the storages and the directories used last are a tap away, a path can be typed, and a **search by name, tags or regular expression** goes through everything below. It needs Android's “All files access”; without it, Android's picker takes over, so nothing ever fails.
+
+## 📤 Share your way
+
+Sharing opens a dialog of **pills**, one for each app, **in the order you drag them into**. Hide the apps you never use. Give a pill another name, any icon — a glyph, another app's, a picture of yours — and a colour. And where another 白い熊 app offers it, add a **direct target**: one person or one device inside that app, as a pill of its own. Folding the phone closes none of this.
+
 ## ✅ Delivery ticks you can actually read
 
 The little status marks beside your sent messages are fully yours: **one size** (6–48 dp) for the chat bubbles and the chat list together, and an independent **colour and glyph per state** — Sending, Sent, Received, and Failed — chosen from nine vector glyphs (single / double / triple tick, clock, dot, tick in a circle, up arrow, exclamation, or hidden). Both the settings page and the glyph picker **preview each glyph at your real size and colour**, rendered through the very same code that draws it beside a message, so what you pick is what you get.
@@ -40,7 +48,7 @@ Honest about what e-mail can tell you: there is no "delivered to their device bu
 
 ## 💾 Export / Import everything — accounts included
 
-One tap saves **your accounts and every setting** — full per-account backups (profiles, chats, messages), UI customizations, protected contacts, and all app settings — as selectable categories into a single zip in a folder you choose; the page shows the **latest export** at a glance every time it opens. Import merges (never wipes): settings apply per key, and accounts already on the device are skipped, so exports travel safely across installs and app versions.
+One tap saves **your accounts and every setting** — full per-account backups (profiles, chats, messages), UI customizations, protected contacts, and all app settings — as selectable categories into a single zip in a directory you choose; the page shows the **latest export** at a glance every time it opens. Import merges (never wipes): settings apply per key, and accounts already on the device are skipped, so exports travel safely across installs and app versions.
 
 ## 🤖 Backups on command — no hands, no UI
 

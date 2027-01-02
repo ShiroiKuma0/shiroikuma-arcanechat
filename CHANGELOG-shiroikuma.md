@@ -7,6 +7,52 @@ Every release is built from the `custom` branch on the upstream release named in
 flavor, `arm64-v8a`, app id `shiroikuma.arcanechat`, signed with the fork's key, so that it
 installs beside official ArcaneChat.
 
+## 2.69.0+009 — 2027-01-02
+
+### 白い熊 ArcaneChat
+
+Built on upstream **ArcaneChat v2.69.0**, the same release as 2.69.0+006. Contains the builds +007
+to +009.
+
+- **A file dialog of the app’s own** in place of Android’s picker, for opening, saving and choosing
+  a directory: attachments, the gallery, profile and group pictures, the wallpaper, the picture of a
+  QR code, the profile backup to import, files for Webxdc apps, fonts, the export directory, saving
+  and importing on the UI page, and the tag list.
+  - The list has five looks (columns, one column, compact, tiles, large tiles) and four orders (by
+    name, newest, largest, by kind); hidden files are shown or not; several files can be marked at
+    once where the app takes several.
+  - It shows the storages with their free space and the directories used last, goes to a path that is
+    typed, makes a new directory, and asks before it replaces a file.
+  - **Search** in the directories below, by name, tags and regular expression, with filters.
+  - It needs Android’s “All files access”. Without it, and below Android 11, Android’s own picker
+    is used as before.
+- **The access to all files is asked for at a start by hand**, over the chat list, as long as it is
+  not given. “Not now”, or coming back without granting it, holds until the next start. Reopening
+  the app from the recent apps after its process has ended counts as a start too.
+- **A share dialog of the app’s own** in place of the system’s sheet, for invitations, the QR link,
+  the proxy link, the log, attachments and the mail about a failed update. Every app is a pill with
+  its icon, in two columns on a wide screen. Hold and move a pill to change the order; hold and let
+  go for the menu: edit, to the top, to the bottom, reset the order, hide. The crash report keeps the
+  system’s sheet.
+  - **Direct targets:** a destination inside another 白い熊 app that offers them can be added as a pill
+    of its own. A mail with a fixed receiver shows them too; the target gets the files or the text,
+    never the address.
+  - **The editor of a pill:** name, icon (the app’s own, 25 glyphs, any app’s icon, or any picture),
+    and colour, for the glyph alone or for frame and text as well, with a live preview.
+- **One colour picker for the whole app**, with swatches, sliders for red, green and blue with their
+  values, a hex field and a live preview.
+- **Folding, unfolding or turning the phone closes nothing:** the share dialog, its editor, the
+  colour picker and the list of apps stay open with what was entered. The app’s screens are no
+  longer made anew by a fold.
+- **Screen reader:** the icons and colours of the editor and the colour picker have spoken names.
+- **UI page:** the new sections “File dialog”, “Filters” and “Share dialog” with 47 new colour roles
+  (176 roles in 20 sections), and “Reset filter order” in Maintenance. Orders, looks, edited pills, direct
+  targets and the tag list travel in the export with the other UI customizations.
+
+### Upstream ArcaneChat v2.69.0
+
+Nothing new: the base is the release 2.69.0+002 was built on.
+
 ## 2.69.0+006 — 2026-12-30
 
 ### 白い熊 ArcaneChat
