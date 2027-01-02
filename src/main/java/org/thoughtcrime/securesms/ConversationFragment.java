@@ -335,6 +335,8 @@ public class ConversationFragment extends MessageSelectorFragment {
   public void onConfigurationChanged(Configuration newConfig) {
     super.onConfigurationChanged(newConfig);
     dateDecoration.onConfigurationChanged(newConfig);
+    // shiroikuma fork: folding no longer makes the activity anew; the width of pictures goes by the screen
+    if (list.getAdapter() != null) list.getAdapter().notifyDataSetChanged();
   }
 
   public void onNewIntent() {

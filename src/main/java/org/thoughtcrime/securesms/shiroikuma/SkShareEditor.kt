@@ -262,10 +262,11 @@ class SkShareEditor(
 
     private fun rebuildIcons() {
         icons.removeAllViews()
-        for (key in listOf(null) + SkSharePill.GLYPHS.map { it.first }) {
+        for ((index, key) in (listOf(null) + SkSharePill.GLYPHS.map { it.first }).withIndex()) {
             val isChosen = picture == null && key == icon
             icons.addView(
                 ImageView(activity).apply {
+                    contentDescription = activity.getString(R.string.sk_share_icon_number, index + 1)
                     setImageDrawable(
                         if (key == null) {
                             pill.ownIcon(activity)
@@ -441,10 +442,12 @@ class SkShareEditor(
             },
             LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(8) }
         )
-        for (each in SkSharePill.COLORS) {
+        for ((index, each) in SkSharePill.COLORS.withIndex()) {
             colors.addView(
                 View(activity).apply {
                     background = swatch(disc(each), own == each)
+                    contentDescription = activity.getString(R.string.sk_color_number, index + 1)
+                    isSelected = own == each
                     setOnClickListener { pickColor(each) }
                 },
                 LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(6) }
@@ -455,6 +458,8 @@ class SkShareEditor(
         colors.addView(
             TextView(activity).apply {
                 text = "…"
+                contentDescription = activity.getString(R.string.sk_color_other)
+                isSelected = other != null
                 gravity = Gravity.CENTER
                 textSize = 16f
                 setTextColor(ink(SkRole.DIALOG_TEXT))

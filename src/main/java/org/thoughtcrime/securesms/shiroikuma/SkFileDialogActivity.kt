@@ -181,6 +181,11 @@ class SkFileDialogActivity : BaseActionBarActivity() {
             outside = true
             return
         }
+        // made anew while Android's page for the access was open: onResume looks at what was done there
+        if (savedInstanceState?.getBoolean(WAITING) == true) {
+            waitingForAccess = true
+            return
+        }
         when {
             SkFiles.allowed -> build()
             !SkFiles.askable || SkFileAccess.declined -> android()
@@ -193,6 +198,7 @@ class SkFileDialogActivity : BaseActionBarActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(OUTSIDE, outside)
+        outState.putBoolean(WAITING, waitingForAccess)
         if (built) {
             outState.putString(AT, at.path)
             outState.putString(WRITTEN, nameField?.text?.toString())
@@ -203,7 +209,10 @@ class SkFileDialogActivity : BaseActionBarActivity() {
         super.onResume()
         if (!waitingForAccess) return
         waitingForAccess = false
-        if (SkFiles.allowed) build() else ask()
+        if (SkFiles.allowed) build() else {
+            SkFileAccess.decline()
+            android()
+        }
     }
 
     override fun onDestroy() {
@@ -235,9 +244,9 @@ class SkFileDialogActivity : BaseActionBarActivity() {
         asking = AlertDialog.Builder(this)
             .setTitle(R.string.sk_files_access)
             .setMessage(R.string.sk_files_access_why)
-            .setPositiveButton(R.string.sk_files_access_yes) { _, _ -> if (SkFiles.openSettings(this)) waitingForAccess = true else android() }
+            .setPositiveButton(R.string.sk_files_access_yes) { _, _ -> if (SkFileAccess.openSettings(this)) waitingForAccess = true else android() }
             .setNegativeButton(R.string.sk_files_access_no) { _, _ ->
-                SkFileAccess.declined = true
+                SkFileAccess.decline()
                 android()
             }
             .setOnCancelListener { leave() }
@@ -1066,6 +1075,7 @@ class SkFileDialogActivity : BaseActionBarActivity() {
         private const val AT = "at"
         private const val WRITTEN = "written"
         private const val OUTSIDE = "outside"
+        private const val WAITING = "waiting"
         private val NOTHING = SkCounted()
     }
 }

@@ -120,7 +120,7 @@
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:windowSoftInputMode="stateHidden"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="true">
 
             <intent-filter>
@@ -157,7 +157,7 @@
             android:label="@string/app_name"
             android:launchMode="singleTask"
             android:theme="@style/TextSecure.Splash"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="true" />
 
         <activity-alias
@@ -216,7 +216,7 @@
             android:name=".ConversationListArchiveActivity"
             android:label="@string/chat_archived_label"
             android:launchMode="singleTask"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:parentActivityName=".ConversationListActivity">
         </activity>
 
@@ -225,14 +225,14 @@
             android:label="@string/app_name"
             android:launchMode="singleTask"
             android:theme="@style/TextSecure.LightNoActionBar"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".ConversationActivity"
             android:windowSoftInputMode="stateUnchanged"
             android:launchMode="singleTask"
             android:relinquishTaskIdentity="true"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:parentActivityName=".ConversationListActivity">
             <!-- Without relinquishTaskIdentity="true", we would have the following bug: - Directly open
                 a chat via shortcut (by long-pressing on the DeltaChat icon in the launcher) - Press back twice - Reopen
@@ -242,28 +242,28 @@
 
         <activity
             android:name=".GroupCreateActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".contacts.NewContactActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".NewConversationActivity"
             android:theme="@style/TextSecure.LightNoActionBar"
             android:windowSoftInputMode="stateHidden"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize">
         </activity>
 
         <activity
             android:name=".ContactMultiSelectionActivity"
             android:label="@string/contacts_title"
             android:windowSoftInputMode="stateHidden"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".ApplicationPreferencesActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <!-- shiroikuma fork (Step 10): consolidated "白い熊 ArcaneChat UI" customization page. -->
         <activity
@@ -271,7 +271,7 @@
             android:exported="false"
             android:label="@string/shiroikuma_ui_category"
             android:parentActivityName=".ApplicationPreferencesActivity"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <!-- shiroikuma fork: the one dialog for saving, opening and choosing a directory -->
         <activity
@@ -304,26 +304,26 @@
             android:name=".WelcomeActivity"
             android:launchMode="singleTop"
             android:theme="@style/TextSecure.LightNoActionBar"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".relay.EditRelayActivity"
             android:launchMode="singleTask"
             android:windowSoftInputMode="stateUnchanged"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize">
         </activity>
 
         <activity
             android:name=".relay.RelayListActivity"
             android:windowSoftInputMode="stateHidden"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".proxy.ProxySettingsActivity"
             android:label="@string/proxy_settings"
             android:windowSoftInputMode="stateHidden"
             android:exported="true"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize">
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -347,24 +347,24 @@
             android:name=".LogViewActivity"
             android:label="@string/pref_log_header"
             android:windowSoftInputMode="stateHidden"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".MediaPreviewActivity"
             android:label="@string/media_preview"
             android:windowSoftInputMode="stateHidden"
             android:launchMode="singleTask"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".ProfileActivity"
             android:theme="@style/TextSecure.LightNoActionBar"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".AllMediaActivity"
             android:theme="@style/TextSecure.LightNoActionBar"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".DummyActivity"
@@ -381,29 +381,29 @@
         <activity
             android:name=".AttachContactActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".BlockedContactsActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".scribbles.ScribbleActivity"
             android:theme="@style/TextSecure.ScribbleTheme"
             android:windowSoftInputMode="stateHidden"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".scribbles.StickerSelectActivity"
             android:theme="@style/TextSecure.ScribbleTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".InstantOnboardingActivity"
             android:theme="@style/TextSecure.LightTheme"
             android:windowSoftInputMode="stateHidden|adjustResize"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -429,27 +429,27 @@
             android:name=".CreateProfileActivity"
             android:theme="@style/TextSecure.LightTheme"
             android:windowSoftInputMode="stateHidden|adjustResize"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".qr.QrActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".qr.QrShowActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".qr.RegistrationQrActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".qr.BackupTransferActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <!-- zxing-android-embedded declares CaptureActivity with screenOrientation="sensorLandscape",
             which triggers Play Console's warning about the attribute is ignored on large screens when targeting
@@ -462,12 +462,12 @@
         <activity
             android:name=".preferences.ChatBackgroundActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize" />
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" />
 
         <activity
             android:name=".LocalHelpActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize">
         </activity>
 
         <activity
@@ -484,25 +484,25 @@
         <activity
             android:name=".WebxdcActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|uiMode">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode">
         </activity>
 
         <activity
             android:name=".WebxdcStoreActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|uiMode">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode">
         </activity>
 
         <activity
             android:name=".FullMsgActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize">
         </activity>
 
         <activity
             android:name=".ConnectivityActivity"
             android:theme="@style/TextSecure.LightTheme"
-            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize">
+            android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize">
         </activity>
 
         <service

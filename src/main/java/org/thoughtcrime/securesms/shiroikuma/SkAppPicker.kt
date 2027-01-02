@@ -3,6 +3,7 @@ package org.thoughtcrime.securesms.shiroikuma
 import android.app.Activity
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -70,6 +71,12 @@ class SkAppPicker(
     init {
         // As high as the window lets it be: it does not jump while the list grows shorter.
         val content = object : LinearLayout(activity) {
+            // folded or unfolded while the list is open
+            override fun onConfigurationChanged(newConfig: Configuration?) {
+                super.onConfigurationChanged(newConfig)
+                (list.layoutManager as? GridLayoutManager)?.spanCount = columns()
+            }
+
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
                 super.onMeasure(
                     widthMeasureSpec,
@@ -97,8 +104,7 @@ class SkAppPicker(
         }
         setUpSister()
         // The same threshold as in the share dialog.
-        val columns = if (activity.resources.configuration.screenWidthDp >= 600) 2 else 1
-        list.layoutManager = GridLayoutManager(activity, columns)
+        list.layoutManager = GridLayoutManager(activity, columns())
         list.adapter = adapter
         dialog = AlertDialog.Builder(activity)
             .setCustomTitle(dialogTitle(activity, R.string.sk_app_picker_title, SkIcons.Icon.APP, SkRole.ICON_CONTACT))
@@ -113,6 +119,8 @@ class SkAppPicker(
         refresh()
         load()
     }
+
+    private fun columns(): Int = if (activity.resources.configuration.screenWidthDp >= 600) 2 else 1
 
     // The look of the UI page's search field, with the count in it.
     private fun buildField(): LinearLayout =

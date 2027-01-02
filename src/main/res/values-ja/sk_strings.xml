@@ -309,6 +309,9 @@
     <string name="sk_sister_apps">仲間のアプリだけ</string>
     <string name="sk_sister_apps_help">白い熊 のアプリだけを表示します。もう一度タップするとすべてのアプリを表示します。</string>
     <string name="sk_files_for_share_icon">共有先のアイコンにする画像</string>
+    <string name="sk_color_number">色 %1$d</string>
+    <string name="sk_color_other">その他の色</string>
+    <string name="sk_share_icon_number">アイコン %1$d</string>
     <string name="sk_color_red">赤</string>
     <string name="sk_color_green">緑</string>
     <string name="sk_color_blue">青</string>

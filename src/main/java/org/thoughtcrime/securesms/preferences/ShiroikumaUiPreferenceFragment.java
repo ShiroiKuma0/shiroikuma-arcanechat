@@ -880,7 +880,7 @@ public class ShiroikumaUiPreferenceFragment extends CorrectedPreferenceFragment 
           p -> {
             // whoever comes here wants the app's own dialog: a refusal is forgotten
             SkFileAccess.setDeclined(false);
-            SkFiles.openSettings(requireContext());
+            SkFileAccess.openSettings(requireContext());
             return true;
           });
     }

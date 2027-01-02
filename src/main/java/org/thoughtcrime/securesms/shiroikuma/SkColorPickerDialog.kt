@@ -71,10 +71,11 @@ class SkColorPickerDialog(
     init {
         // As many in a line as the width takes: six of them do not fit into a narrow dialog.
         val grid = SkFlowLayout(activity, dp(12)).apply { setPadding(0, dp(6), 0, dp(6)) }
-        SWATCH_COLORS.forEach { swatchColor ->
+        SWATCH_COLORS.forEachIndexed { index, swatchColor ->
             grid.addView(
                 View(activity).apply {
                     background = swatch(swatchColor)
+                    contentDescription = activity.getString(R.string.sk_color_number, index + 1)
                     setOnClickListener { follow(swatchColor) }
                 },
                 ViewGroup.LayoutParams(dp(40), dp(40))
